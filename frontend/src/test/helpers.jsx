@@ -11,11 +11,11 @@ export const failure = (status, message, details = []) => [status, { error: { co
 
 /** Fake server. Each route is a body, a [status, body] pair, an Error, or a function of the request body. */
 export function fakeServer(routes) {
-  const server = { 'GET /auth/session': { user: null }, 'GET /health/ready': { status: 'ready', database: 'connected', schema_revision: '0003' }, ...routes }
+  const server = { 'GET /auth/session': { user: null }, 'GET /health/ready': { status: 'ready', database: 'connected', schema_revision: '0004' }, ...routes }
   const calls = []
   vi.stubGlobal('fetch', async (url, { method, body }) => {
     const key = `${method} ${url.replace('/api/v1', '')}`
-    const sent = body && JSON.parse(body)
+    const sent = body instanceof Blob ? body : body && JSON.parse(body)
     calls.push({ key, sent })
     let answer = server[key]
     if (typeof answer === 'function') answer = answer(sent)

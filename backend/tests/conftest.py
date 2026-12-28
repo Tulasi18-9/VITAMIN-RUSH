@@ -21,6 +21,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app.api.v1.auth import login_limiter  # noqa: E402
 from app.api.v1.foods import all_lookups, user_lookups  # noqa: E402
+from app.api.v1.reports import upload_limiter  # noqa: E402
 from app.database import SessionLocal, engine, get_db  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.seed import seed_foods  # noqa: E402
@@ -54,7 +55,7 @@ def db():
 @pytest.fixture
 def new_client(db):
     """Makes separate browsers that share the test's database session."""
-    for limiter in (login_limiter, all_lookups, user_lookups):
+    for limiter in (login_limiter, all_lookups, user_lookups, upload_limiter):
         limiter._attempts.clear()
     app = create_app()
 

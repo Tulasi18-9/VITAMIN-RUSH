@@ -18,14 +18,15 @@ export function onSessionExpired(callback) {
 
 /** Calls the API and turns every failure into an ApiError with a readable message. */
 export async function request(path, { method = 'GET', body, signal } = {}) {
+  const isFile = body instanceof Blob
   let response
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       method,
       signal,
       credentials: 'include',
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: body === undefined ? undefined : { 'Content-Type': isFile ? body.type || 'application/octet-stream' : 'application/json' },
+      body: body === undefined || isFile ? body : JSON.stringify(body),
     })
   } catch (error) {
     if (error.name === 'AbortError') throw error

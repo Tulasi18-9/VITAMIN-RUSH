@@ -1,0 +1,94 @@
+import uuid
+from datetime import date, datetime, timedelta
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from app.core.biomarkers import BY_ID, TESTS
+
+TestId = Literal[tuple(t.id for t in TESTS)]
+Amount = Annotated[float, Field(ge=0, le=1_000_000, allow_inf_nan=False)]
+Status = Literal["below", "within", "above", "no_range"]
+
+
+class TestInfo(BaseModel):
+    id: str
+    label: str
+    units: list[str]
+
+
+class ResultInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    test: TestId
+    value: Amount
+    unit: str | None = None
+    ref_low: Amount | None = None
+    ref_high: Amount | None = None
+
+    @model_validator(mode="after")
+    def fits_together(self):
+        if self.unit is not None and self.unit not in BY_ID[self.test].units:
+            raise ValueError("This unit is not used for this test")
+        if self.ref_low is not None and self.ref_high is not None and self.ref_low >= self.ref_high:
+            raise ValueError("The range must go from low to high")
+        return self
+
+
+class ReportUpdate(BaseModel):
+    """The numbers after the person has checked them. Results left out are removed."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    collected_on: date | None
+    results: list[ResultInput] = Field(min_length=1, max_length=len(TESTS))
+
+    @field_validator("collected_on")
+    @classmethod
+    def real_date(cls, value: date | None) -> date | None:
+        # One spare day, because the server and the person can be in different time zones.
+        if value and not date(1950, 1, 1) <= value <= date.today() + timedelta(days=1):
+            raise ValueError("Enter a date that is not in the future")
+        return value
+
+    @field_validator("results")
+    @classmethod
+    def one_of_each(cls, value: list[ResultInput]) -> list[ResultInput]:
+        if len({r.test for r in value}) != len(value):
+            raise ValueError("Each test can appear only once")
+        return value
+
+
+class ResultRead(BaseModel):
+    test: str
+    label: str
+    value: float | None
+    unit: str | None
+    ref_low: float | None
+    ref_high: float | None
+    source_line: str | None
+    unclear: bool
+    # The rest stays empty until the report has been checked.
+    status: Status | None = None
+    summary: str | None = None
+    about: str | None = None
+    food_nutrient: str | None = None
+
+
+class ReportSummary(BaseModel):
+    id: uuid.UUID
+    created_at: datetime
+    collected_on: date | None
+    checked: bool
+    result_count: int
+    outside_count: int | None
+
+
+class ReportRead(BaseModel):
+    id: uuid.UUID
+    created_at: datetime
+    collected_on: date | None
+    checked: bool
+    read_by: Literal["text", "ocr"]
+    results: list[ResultRead]
+    notes: list[str]

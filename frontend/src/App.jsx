@@ -19,6 +19,8 @@ const ForYouPage = lazy(() => import('./pages/ForYouPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const RegisterPage = lazy(() => import('./pages/RegisterPage'))
+const ReportPage = lazy(() => import('./pages/ReportPage'))
+const ReportsPage = lazy(() => import('./pages/ReportsPage'))
 const SwapPage = lazy(() => import('./pages/SwapPage'))
 
 export default function App() {
@@ -40,6 +42,8 @@ export default function App() {
           <Route element={<MembersOnly />}>
             <Route element={<CompareProvider><AppLayout /></CompareProvider>}>
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/reports" element={<ReportsPage />} />
+              <Route path="/reports/:id" element={<ReportPage />} />
               <Route path="/foods" element={<FoodsPage />} />
               <Route path="/foods/:id" element={<FoodDetailPage />} />
               <Route path="/compare" element={<ComparePage />} />

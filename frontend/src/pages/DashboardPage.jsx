@@ -30,7 +30,7 @@ export default function DashboardPage() {
           <Button to="/profile" variant="dark">Complete profile</Button>
         </section>
       )}
-      <div className="mt-6 flex flex-wrap gap-3"><Button to="/for-you">See foods for you</Button><Button to="/foods" variant="outline">Explore foods</Button></div>
+      <div className="mt-6 flex flex-wrap gap-3"><Button to="/for-you">See foods for you</Button><Button to="/reports" variant="outline">Read a report</Button><Button to="/foods" variant="outline">Explore foods</Button></div>
       <section aria-label="Today" className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{metrics.map((m) => <EmptyMetric key={m.name} {...m} />)}</section>
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
         <section aria-labelledby="next-title" className="glass rounded-card p-7">

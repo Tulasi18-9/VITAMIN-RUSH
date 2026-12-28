@@ -2,7 +2,7 @@ import { Bot, CalendarDays, ChartNoAxesCombined, FileText, Repeat2, ScanLine, Se
 
 /** Product modules and the phase that delivers each. Set `path` once a module really works. */
 export const modules = [
-  { id: 'reports', name: 'Report analyzer', icon: FileText, phase: 4, text: 'Upload a lab report and read each nutrition marker beside the range printed on it, in plain language.' },
+  { id: 'reports', name: 'Report analyzer', icon: FileText, phase: 4, path: '/reports', text: 'Upload a lab report and read each nutrition marker beside the range printed on it, in plain language.' },
   { id: 'swap', name: 'Nutrition Swap Engine', icon: Repeat2, phase: 3, path: '/swap', text: 'Out of budget or out of stock? Find a food with similar nutrients that you can actually get.' },
   { id: 'foods', name: 'Food explorer', icon: Search, phase: 3, path: '/foods', text: 'Search and compare everyday Indian and global foods, with the source shown for every value.' },
   { id: 'planner', name: 'Weekly meal planner', icon: CalendarDays, phase: 5, text: 'Seven days of meals shaped by your diet, allergies and budget, with a grocery list to match.' },

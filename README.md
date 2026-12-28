@@ -54,6 +54,14 @@ To add or change a food, edit `data/food_selection.psv`, then follow the steps a
 | [USDA FoodData Central](https://fdc.nal.usda.gov) | The 129 built-in foods | Public domain |
 | [Open Food Facts](https://world.openfoodfacts.org) | Barcode lookup, needs internet | Open Database License; credit is shown on each product. Photos are CC BY-SA. |
 
+## Lab reports
+
+Reports are read on the server with no outside service. PDFs with real text are read directly. Scans and photos use the Tesseract engine built into PyMuPDF, so there is nothing to install. Its English language file is in `data/tessdata` (Apache 2.0, from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast)).
+
+The tests it knows are listed in `backend/app/core/biomarkers.py`. Never add reference ranges there: only the range printed on a report may be used.
+
+PyMuPDF is free under the AGPL licence. If you host the app publicly, its source code must be available to the people who use it. A public GitHub repository linked from the website is the usual way.
+
 ## Settings
 
 `npm run setup` creates `.env` from `.env.example`. Never commit `.env`.
@@ -79,7 +87,7 @@ frontend/src/pages       one file per route
 frontend/src/components  reusable UI, grouped by feature
 frontend/src/services    API calls
 frontend/src/styles      design tokens (all brand colours)
-data                     food list and nutrition values
+data                     food list, nutrition values and the OCR language file
 scripts                  setup, development and food data commands
 ```
 
