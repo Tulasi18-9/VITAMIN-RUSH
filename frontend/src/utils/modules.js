@@ -9,5 +9,5 @@ export const modules = [
   { id: 'assistant', name: 'Nutrition assistant', icon: Bot, phase: 5, text: 'Ask what to cook, what to swap or what a nutrient does, and get an answer that respects your diet.' },
   { id: 'scanner', name: 'Food scanner', icon: ScanLine, phase: 5, text: 'Photograph a dish, confirm what it is, set the portion and see an estimate.' },
   { id: 'tracking', name: 'Daily tracking', icon: ChartNoAxesCombined, phase: 6, text: 'Log meals and water, then see your real week in clear charts.' },
-  { id: 'profile', name: 'Account and profile', icon: UserRound, phase: 2, text: 'Your account, diet, allergies, goals and food budget in one private place.' },
+  { id: 'profile', name: 'Account and profile', icon: UserRound, phase: 2, path: '/profile', text: 'Your account, diet, allergies, goals and food budget in one private place.' },
 ]

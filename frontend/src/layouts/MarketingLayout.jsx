@@ -1,8 +1,9 @@
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Outlet } from 'react-router-dom'
-import Button from '../components/common/Button'
+import StartButton from '../components/auth/StartButton'
 import Logo from '../components/common/Logo'
+import { useAuth } from '../context/AuthContext'
 
 const links = [
   ['How it works', '/#how-it-works'],
@@ -13,6 +14,7 @@ const links = [
 
 export default function MarketingLayout() {
   const [open, setOpen] = useState(false)
+  const member = useAuth().status === 'member'
   const close = () => setOpen(false)
   return (
     <>
@@ -24,14 +26,18 @@ export default function MarketingLayout() {
             <nav aria-label="Main" className="hidden gap-1 md:flex">
               {links.map(([label, to]) => <Link key={to} to={to} className="flex min-h-11 items-center rounded-full px-4 text-sm font-medium hover:bg-cream/10">{label}</Link>)}
             </nav>
-            <div className="hidden md:block"><Button to="/dashboard" className="min-h-11! px-5 text-sm">Get Started</Button></div>
+            <div className="hidden items-center gap-1 md:flex">
+              {!member && <Link to="/login" className="flex min-h-11 items-center rounded-full px-4 text-sm font-medium hover:bg-cream/10">Log in</Link>}
+              <StartButton className="min-h-11! px-5 text-sm" />
+            </div>
             <button type="button" className="grid size-11 place-items-center rounded-full hover:bg-cream/10 md:hidden" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
               {open ? <X /> : <Menu />}
             </button>
           </div>
           <nav id="mobile-menu" aria-label="Mobile" hidden={!open} className="pt-2 pb-3 md:hidden">
             {links.map(([label, to]) => <Link key={to} to={to} onClick={close} className="flex min-h-12 items-center rounded-2xl px-3 text-lg hover:bg-cream/10">{label}</Link>)}
-            <Button to="/dashboard" onClick={close} className="mt-2 w-full">Get Started</Button>
+            {!member && <Link to="/login" onClick={close} className="flex min-h-12 items-center rounded-2xl px-3 text-lg hover:bg-cream/10">Log in</Link>}
+            <StartButton onClick={close} className="mt-2 w-full" />
           </nav>
         </div>
       </header>

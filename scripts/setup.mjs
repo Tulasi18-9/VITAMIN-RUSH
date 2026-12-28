@@ -1,7 +1,7 @@
 // First-time setup: .env, Python virtual environment and all packages. Safe to run again.
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { backend, python, root } from './env.mjs'
 
@@ -14,8 +14,11 @@ function run(command, cwd) {
 const envFile = path.join(root, '.env')
 if (!existsSync(envFile)) {
   const example = readFileSync(path.join(root, '.env.example'), 'utf8')
-  writeFileSync(envFile, example.replace('change-me', randomBytes(18).toString('hex')))
-  console.log('Created .env with a random local database password.')
+  writeFileSync(envFile, example.replace('change-me@', `${randomBytes(18).toString('hex')}@`).replace('JWT_SECRET=change-me-too', `JWT_SECRET=${randomBytes(32).toString('hex')}`))
+  console.log('Created .env with random local secrets.')
+} else if (!/^JWT_SECRET=/m.test(readFileSync(envFile, 'utf8'))) {
+  appendFileSync(envFile, `\nJWT_SECRET=${randomBytes(32).toString('hex')}\n`)
+  console.log('Added a random JWT_SECRET to .env.')
 }
 
 run('npm install --no-audit --no-fund', root)

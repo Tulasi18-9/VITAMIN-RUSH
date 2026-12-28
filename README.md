@@ -20,6 +20,8 @@ npm run dev     # database, migrations, API and website
 
 Press `Ctrl+C` to stop. Local data stays in `.pgdata/`.
 
+After pulling changes from a new phase, run `npm run setup` again. It adds new packages and settings and keeps your data.
+
 ## Test it
 
 The backend tests need the database, so keep `npm run dev` (or `npm run db`) running in another terminal. They use a separate `vitamin_rush_test` database.
@@ -47,8 +49,10 @@ Read the generated file before applying it.
 
 | Name | Purpose |
 |---|---|
+| `JWT_SECRET` | Signs login sessions, 32 characters or more. Changing it logs everyone out. |
+| `SESSION_DAYS` | Optional, how long a login lasts. Default 7. |
 | `DATABASE_URL` | PostgreSQL connection. Paste a Neon connection string here to use Neon instead of the local database. |
-| `ENVIRONMENT` | `development`, `test` or `production` |
+| `ENVIRONMENT` | `development`, `test` or `production`. Production cookies need HTTPS. |
 | `CORS_ORIGINS` | Websites allowed to call the API, separated by commas |
 | `VITE_API_URL` | Optional, set when building the frontend if the API is on another domain. Must end in `/api/v1`. |
 
@@ -71,5 +75,7 @@ scripts                  setup and development commands
 
 - Endpoints live under `/api/v1`.
 - Every error is `{"error": {"code", "message", "details"}}`. The one exception is `/health/ready`, which returns its normal body with status 503.
+- Login uses a JWT in an HttpOnly cookie, so page scripts cannot read it. Protect an endpoint with `CurrentUser` from `backend/app/api/deps.py`, and always filter personal data by that user.
+- Protect a page by placing its route inside `MembersOnly` in `frontend/src/App.jsx`.
 - Unfinished features are never shown as working. Give a module a `path` in `frontend/src/utils/modules.js` only when it works.
 - Missing nutrition data is shown as missing, never as zero.

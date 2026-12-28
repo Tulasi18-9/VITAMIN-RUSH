@@ -1,6 +1,8 @@
 import { Beef, Droplets, Flame, Wheat } from 'lucide-react'
+import Button from '../components/common/Button'
 import EmptyMetric from '../components/dashboard/EmptyMetric'
 import SystemStatus from '../components/dashboard/SystemStatus'
+import { useAuth } from '../context/AuthContext'
 import { modules } from '../utils/modules'
 
 const metrics = [
@@ -15,12 +17,19 @@ function greeting(hour = new Date().getHours()) {
 }
 
 export default function DashboardPage() {
+  const { user } = useAuth()
   const phases = [...new Set(modules.filter((m) => !m.path).map((m) => m.phase))].sort()
   return (
     <div className="mx-auto max-w-6xl">
       <title>Dashboard | Vitamin Rush</title>
-      <h1 className="text-4xl sm:text-5xl">{greeting()}</h1>
-      <p className="mt-3 max-w-2xl text-lg text-cream/80">This is a preview of your dashboard. Your numbers will appear here once accounts and daily tracking are ready.</p>
+      <h1 className="text-4xl sm:text-5xl">{greeting()}, {user.full_name.split(' ')[0]}</h1>
+      <p className="mt-3 max-w-2xl text-lg text-cream/80">Your numbers will appear here once daily tracking arrives in Phase 6.</p>
+      {!user.profile_complete && (
+        <section aria-labelledby="finish-title" className="mt-8 flex flex-wrap items-center justify-between gap-5 rounded-card bg-cream p-7 text-forest">
+          <div><h2 id="finish-title" className="text-2xl">Finish your profile</h2><p className="mt-1">Add your age, diet and at least one goal so suggestions can fit you.</p></div>
+          <Button to="/profile" variant="dark">Complete profile</Button>
+        </section>
+      )}
       <section aria-label="Today" className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{metrics.map((m) => <EmptyMetric key={m.name} {...m} />)}</section>
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
         <section aria-labelledby="next-title" className="glass rounded-card p-7">

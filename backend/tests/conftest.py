@@ -19,7 +19,8 @@ from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.database import SessionLocal, engine  # noqa: E402
+from app.api.v1.auth import login_limiter  # noqa: E402
+from app.database import SessionLocal, engine, get_db  # noqa: E402
 from app.main import create_app  # noqa: E402
 
 
@@ -38,12 +39,28 @@ def migrated_database(alembic_config):
 
 @pytest.fixture
 def db():
-    with SessionLocal() as session:
-        yield session
-        session.rollback()
+    """Everything a test saves, even with commit(), is undone afterwards."""
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        with SessionLocal(bind=connection, join_transaction_mode="create_savepoint") as session:
+            yield session
+        transaction.rollback()
 
 
 @pytest.fixture
-def client():
-    with TestClient(create_app(), raise_server_exceptions=False) as test_client:
-        yield test_client
+def new_client(db):
+    """Makes separate browsers that share the test's database session."""
+    login_limiter._attempts.clear()
+    app = create_app()
+
+    def fresh_db():
+        db.expire_all()
+        yield db
+
+    app.dependency_overrides[get_db] = fresh_db
+    return lambda: TestClient(app, raise_server_exceptions=False)
+
+
+@pytest.fixture
+def client(new_client):
+    return new_client()

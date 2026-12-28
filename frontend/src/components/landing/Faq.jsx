@@ -1,12 +1,12 @@
 import { Plus } from 'lucide-react'
-import Button from '../common/Button'
+import StartButton from '../auth/StartButton'
 
 const faqs = [
   ['Can Vitamin Rush tell me if I have a deficiency?', 'No. It explains the values printed on a report in plain language. Only a qualified healthcare professional can interpret them for you.'],
   ['Which diets will it support?', 'Vegetarian, eggetarian, vegan and non-vegetarian, along with your allergies, restrictions and food budget.'],
-  ['What will happen to a report I upload?', 'The plan is to read the values, save them privately to your account and delete the original file. Uploads open in Phase 4, once accounts are in place.'],
+  ['What will happen to a report I upload?', 'The plan is to read the values, save them privately to your account and delete the original file. Uploads open in Phase 4.'],
   ['Where will the nutrition values come from?', 'USDA FoodData Central, Open Food Facts and a curated Indian food dataset. Missing values will be shown as missing, never as zero.'],
-  ['What can I use today?', 'You can explore the nutrient guide on this page and preview the dashboard. Accounts come next, in Phase 2.'],
+  ['What can I use today?', 'You can create an account, save your diet, allergies, goals and budget, and explore the nutrient guide on this page. The food explorer comes next, in Phase 3.'],
 ]
 
 export default function Faq() {
@@ -15,7 +15,7 @@ export default function Faq() {
       <div className="container-page grid gap-10 lg:grid-cols-[1fr_1.6fr]">
         <div>
           <h2 className="text-4xl sm:text-5xl">Good questions</h2>
-          <Button to="/dashboard" variant="dark" className="mt-8">Preview the dashboard</Button>
+          <StartButton variant="dark" className="mt-8" />
         </div>
         <div className="border-t-2 border-forest">
           {faqs.map(([question, answer]) => (

@@ -1,14 +1,19 @@
 import { MotionConfig } from 'framer-motion'
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
+import { GuestsOnly, MembersOnly } from './components/auth/RouteGuards'
 import Loader from './components/common/Loader'
 import ScrollManager from './components/common/ScrollManager'
 import AppLayout from './layouts/AppLayout'
+import AuthLayout from './layouts/AuthLayout'
 import MarketingLayout from './layouts/MarketingLayout'
 import LandingPage from './pages/LandingPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const LoginPage = lazy(() => import('./pages/LoginPage'))
+const ProfilePage = lazy(() => import('./pages/ProfilePage'))
+const RegisterPage = lazy(() => import('./pages/RegisterPage'))
 
 export default function App() {
   return (
@@ -20,8 +25,17 @@ export default function App() {
             <Route index element={<LandingPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
-          <Route path="/dashboard" element={<AppLayout />}>
-            <Route index element={<DashboardPage />} />
+          <Route element={<GuestsOnly />}>
+            <Route element={<AuthLayout />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+            </Route>
+          </Route>
+          <Route element={<MembersOnly />}>
+            <Route element={<AppLayout />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+            </Route>
           </Route>
         </Routes>
       </Suspense>

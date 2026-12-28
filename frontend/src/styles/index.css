@@ -10,6 +10,7 @@
   --color-cream: #fbf6e6;
   --color-curry: #4b6b2a;
   --color-saffron: #ffe08a;
+  --color-beet: #9b1c31; /* form errors, on cream or white only */
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
   --radius-card: 1.75rem;

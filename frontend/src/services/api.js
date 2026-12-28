@@ -8,6 +8,14 @@ export class ApiError extends Error {
   }
 }
 
+const expiredListeners = new Set()
+
+/** Runs the callback whenever a logged-in request is refused. Returns an unsubscribe function. */
+export function onSessionExpired(callback) {
+  expiredListeners.add(callback)
+  return () => expiredListeners.delete(callback)
+}
+
 /** Calls the API and turns every failure into an ApiError with a readable message. */
 export async function request(path, { method = 'GET', body, signal } = {}) {
   let response
@@ -15,6 +23,7 @@ export async function request(path, { method = 'GET', body, signal } = {}) {
     response = await fetch(`${BASE_URL}${path}`, {
       method,
       signal,
+      credentials: 'include',
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
@@ -24,6 +33,7 @@ export async function request(path, { method = 'GET', body, signal } = {}) {
   }
   const data = await response.json().catch(() => null)
   if (!response.ok) {
+    if (response.status === 401 && !path.startsWith('/auth/')) expiredListeners.forEach((callback) => callback())
     throw new ApiError(data?.error?.message ?? 'The server could not complete the request.', {
       status: response.status,
       code: data?.error?.code ?? 'http_error',

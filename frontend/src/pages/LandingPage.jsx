@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import HeroVisual from '../components/3d/HeroVisual'
+import StartButton from '../components/auth/StartButton'
 import Button from '../components/common/Button'
 import Faq from '../components/landing/Faq'
 import Features from '../components/landing/Features'
@@ -19,7 +20,7 @@ export default function LandingPage() {
             </h1>
             <p className="mt-6 max-w-lg text-lg text-cream/85">From report to plate. Understand your nutrition, find foods that suit your life and build better everyday meals.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button to="/dashboard">Get Started <ArrowRight aria-hidden="true" className="size-5" /></Button>
+              <StartButton><ArrowRight aria-hidden="true" className="size-5" /></StartButton>
               <Button to="/#features" variant="outline">Explore Features</Button>
             </div>
           </div>

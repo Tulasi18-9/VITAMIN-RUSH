@@ -1,14 +1,14 @@
 # Project status
 
-Last updated: 2026-12-28. **Phase 1 is complete. Phase 2 has not started; wait for the owner to ask for it.**
+Last updated: 2026-12-28. **Phases 1 and 2 are complete. Phase 3 has not started; wait for the owner to ask for it.**
 
 ## Phases
 
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Setup, backend foundation, database, design system, landing page, dashboard shell | Done |
-| 2 | Registration, login, protected routes, profile and dietary preferences | Next |
-| 3 | Nutrition database, food explorer, comparison, recommendations, swap engine | Not started |
+| 2 | Registration, login, protected routes, profile and dietary preferences | Done |
+| 3 | Nutrition database, food explorer, comparison, recommendations, swap engine | Next |
 | 4 | Report upload, PDF and OCR extraction, biomarker education | Not started |
 | 5 | Assistant, meal planner, grocery list, food scanner | Not started |
 | 6 | Meal and water tracking, charts, analytics | Not started |
@@ -29,7 +29,12 @@ Last updated: 2026-12-28. **Phase 1 is complete. Phase 2 has not started; wait f
 
 - Do not use turmeric, leaf or saffron as text on cream: the contrast is too low.
 - Local PostgreSQL 17 comes from the `embedded-postgres` npm package, because Docker and PostgreSQL are not installed on the development machine. Production uses Neon through `DATABASE_URL`.
-- Tables are added in the phase that needs them. Only `users` exists so far.
+- Tables are added in the phase that needs them. So far: `users`, `health_profiles`, `food_allergies`.
+- **Login sessions:** JWT in an HttpOnly, SameSite=Lax cookie, 7 days. Safer than browser storage for health data. The website and API must share a site in production, so Phase 7 needs an `/api` rewrite on the frontend host.
+- Logging out raises `users.token_version`, which ends that person's sessions on every device.
+- `PUT /profile/me` replaces the whole profile. Unanswered questions are stored as NULL.
+- A profile counts as complete with an age, a diet and at least one goal.
+- Diet, restriction and goal ids are defined in both `backend/app/schemas/profile.py` and `frontend/src/utils/profileOptions.js`. Change them together.
 
 ## Phase 1 delivered
 
@@ -39,12 +44,21 @@ Last updated: 2026-12-28. **Phase 1 is complete. Phase 2 has not started; wait f
 - Dashboard shell with empty states and live server and database status.
 - One-command setup and development scripts.
 
+## Phase 2 delivered
+
+- `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/session`, `GET /profile/me`, `PUT /profile/me`.
+- Argon2id password hashing, a limit of 10 failed logins in 15 minutes, and rejection of changes sent from other websites.
+- Migration `0002`: `health_profiles`, `food_allergies` and `users.token_version`.
+- Login, registration and profile pages; protected dashboard; log out.
+
 ## Known limitations
 
-- No accounts yet. Get Started opens the dashboard preview, which is public and holds no personal data.
+- No forgotten-password email, email verification, password change or account deletion yet.
+- Allergies and restrictions are only stored for now. Phase 3 must use them to filter foods.
+- The login limit is kept in memory, so it resets when the server restarts and assumes one server process. Behind a hosting proxy, Uvicorn must be told to trust the proxy's address headers.
 - The 3D library is about 245 kB compressed. It loads separately, after the page, and is skipped for people who prefer reduced motion.
 - The browser console shows a harmless `THREE.Clock` deprecation warning that comes from React Three Fiber.
 - `docker-compose.yml` and a Neon connection have not been tested.
 - The `embedded-postgres` package is labelled beta by its author. It is only used for local development.
-- React Hook Form, Zod, Recharts, Argon2 and JWT packages are added in the phases that use them.
+- Recharts is added in the phase that uses it.
 - Ollama and Tesseract are not installed. They matter in Phases 4 and 5.
