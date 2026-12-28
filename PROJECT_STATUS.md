@@ -1,6 +1,6 @@
     # Project status
 
-Last updated: 2026-12-28. **All seven phases are built. The app is not online yet: the owner needs to create the GitHub, Neon and Render accounts. Steps are in README.md.**
+Last updated: 2026-12-28. **All seven phases are done and the app is online at https://vitamin-rush.onrender.com.**
 
 ## Phases
 
@@ -12,7 +12,7 @@ Last updated: 2026-12-28. **All seven phases are built. The app is not online ye
 | 4 | Report upload, PDF and OCR extraction, biomarker education | Done |
 | 5 | Assistant, meal planner, grocery list, food scanner | Done |
 | 6 | Meal and water tracking, charts, analytics | Done |
-| 7 | Polish, testing, free deployment | Built, waiting to go online |
+| 7 | Polish, testing, free deployment | Done |
 
 ## Decisions
 
@@ -137,7 +137,9 @@ Last updated: 2026-12-28. **All seven phases are built. The app is not online ye
 - The login limit is kept in memory, so it resets when the server restarts and assumes one server process.
 - The 3D library is about 245 kB compressed. It loads separately, after the page, and is skipped for people who prefer reduced motion.
 - The browser console shows a harmless `THREE.Clock` deprecation warning that comes from React Three Fiber.
-- `docker-compose.yml`, Neon, Render and the GitHub test workflow have not been tried for real yet. The production setup was tested on the development machine with the same commands.
+- `docker-compose.yml` has not been tested.
+- The live site was checked once with a temporary account, on 2026-12-28. A one-page scanned report took about 6 seconds there. Longer scans have not been timed online.
+- `neon env pull` points `.env` at the live database. Do not run it for local work.
 - Optional extras from the original plan were not built: Nutrition DNA, What Can I Eat Today, challenges and recipes.
 - Pillow 13.0.0 has one known flaw with no fixed version yet (GHSA-rr9w-vmjp-9cg9). It needs TIFF files and ImageMath, and the app uses neither. Update Pillow when a fix is out.
 - The `embedded-postgres` package is labelled beta by its author. It is only used for local development.

@@ -4,6 +4,8 @@
 
 Vitamin Rush is for education only. It does not diagnose, prescribe or replace a qualified healthcare professional.
 
+Live website: https://vitamin-rush.onrender.com (the first visit after a quiet time takes about a minute)
+
 Current progress: see [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Run it
