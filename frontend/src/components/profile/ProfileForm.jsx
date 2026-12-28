@@ -39,10 +39,13 @@ export default function ProfileForm({ profile, onSaved }) {
   return (
     <form noValidate onSubmit={submit} className="mt-8 space-y-4">
       <Section title="About you" className="bg-cream">
-        <div className="grid gap-5 sm:grid-cols-[2fr_1fr]">
-          <Field label="Your name" autoComplete="name" error={errors.full_name?.message} {...register('full_name')} />
+        <Field label="Your name" autoComplete="name" error={errors.full_name?.message} {...register('full_name')} />
+        <div className="grid gap-5 sm:grid-cols-3">
           <Field label="Age" type="number" inputMode="numeric" error={errors.age?.message} {...register('age', optionalNumber)} />
+          <Field label="Weight (kg)" type="number" inputMode="decimal" step="any" error={errors.weight_kg?.message} {...register('weight_kg', optionalNumber)} />
+          <Field label="Height (cm)" type="number" inputMode="numeric" hint="5 feet is 152 cm" error={errors.height_cm?.message} {...register('height_cm', optionalNumber)} />
         </div>
+        {choice('gender', { legend: 'Gender', hint: 'Calorie and iron needs differ between women and men.', options: options.genders })}
         {choice('activity_level', { legend: 'A usual day', options: options.activityLevels })}
       </Section>
       <Section title="How you eat" className="bg-leaf">

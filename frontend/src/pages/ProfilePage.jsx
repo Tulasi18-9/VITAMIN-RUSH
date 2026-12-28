@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import LoadError from '../components/common/LoadError'
 import Loader from '../components/common/Loader'
 import AccountSection from '../components/profile/AccountSection'
+import GuideCard from '../components/profile/GuideCard'
 import ProfileForm from '../components/profile/ProfileForm'
 import { useAuth } from '../context/AuthContext'
 import { getProfile } from '../services/profile'
@@ -28,7 +29,8 @@ export default function ProfilePage() {
       <h1 className="text-4xl sm:text-5xl">{user.profile_complete ? 'Your profile' : 'Tell us how you eat'}</h1>
       <p className="mt-3 max-w-2xl text-lg text-cream/80">Your answers are private to your account and will shape your food suggestions. Every question except your name is optional.</p>
       {!user.profile_complete && <Link to="/dashboard" className="mt-2 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Do this later</Link>}
-      <ProfileForm profile={profile} onSaved={(saved) => setUser({ ...user, full_name: saved.full_name, profile_complete: saved.is_complete })} />
+      <ProfileForm profile={profile} onSaved={(saved) => { setState({ profile: saved, error: null }); setUser({ ...user, full_name: saved.full_name, profile_complete: saved.is_complete }) }} />
+      <GuideCard guide={profile.guide} note={profile.guide_note} />
       <AccountSection email={profile.email} />
     </div>
   )

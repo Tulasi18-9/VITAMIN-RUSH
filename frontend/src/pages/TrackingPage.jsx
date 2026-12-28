@@ -7,6 +7,7 @@ import DayLog from '../components/tracking/DayLog'
 import useRequest from '../hooks/useRequest'
 import { getFoodMeta } from '../services/foods'
 import { getWeek } from '../services/meals'
+import { getProfile } from '../services/profile'
 import { getAnalytics, getDay } from '../services/tracking'
 import { addDays, formatDay, mondayOf, today } from '../utils/week'
 
@@ -14,10 +15,10 @@ const WeekReport = lazy(() => import('../components/tracking/WeekReport'))
 const MAX_DAYS = 56
 const pill = 'min-h-11 rounded-full border border-cream/35 px-5 font-medium hover:bg-cream/10 aria-pressed:border-turmeric aria-pressed:bg-turmeric aria-pressed:text-forest'
 
-/** The plan is a convenience. If it cannot load, logging still works. */
+/** The plan and the daily guide are conveniences. If they cannot load, logging still works. */
 const loadDay = async (date, signal) => {
-  const [day, week] = await Promise.all([getDay(date, signal), getWeek(mondayOf(date), signal).catch(() => null)])
-  return { day, plan: week?.plan ?? null }
+  const [day, week, profile] = await Promise.all([getDay(date, signal), getWeek(mondayOf(date), signal).catch(() => null), getProfile(signal).catch(() => null)])
+  return { day, plan: week?.plan ?? null, guide: profile?.guide ?? null }
 }
 
 function Results({ request, meta, children }) {
@@ -29,7 +30,7 @@ function Results({ request, meta, children }) {
 
 function Day({ date, meta }) {
   const request = useRequest(date, (signal) => loadDay(date, signal))
-  return <Results request={request} meta={meta}>{(data, info) => <DayLog key={date} loaded={data.day} plan={data.plan} meta={info} />}</Results>
+  return <Results request={request} meta={meta}>{(data, info) => <DayLog key={date} loaded={data.day} plan={data.plan} guide={data.guide} meta={info} />}</Results>
 }
 
 function Week({ start, now, meta }) {

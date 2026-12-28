@@ -53,6 +53,15 @@ test('a food is searched, logged, corrected and removed', async () => {
   expect(await within(lunch).findByText('Nothing logged yet')).toBeInTheDocument()
 })
 
+test('eating is compared with the daily guide when there is one', async () => {
+  server[dayKey] = ate(200)
+  server['GET /profile/me'] = { guide: { energy_low: 1650, energy_high: 2050, protein: 40, calcium: 1000, iron: 29 } }
+  open('/tracking')
+  const total = await screen.findByRole('region', { name: 'Day total' }, slow)
+  expect(total).toHaveTextContent('guide: 1,650 to 2,050 kcal')
+  expect(total).toHaveTextContent('25% of 40 g')
+})
+
 test('a planned meal is logged only when the person says so', async () => {
   server[`GET /meals/weekly?week_start=${weekStart()}`] = plan
   server['POST /tracking/meals'] = [201, { ...ate(200), items: [{ id: 1, slot: 'dinner', food_id: 7, grams: 200 }] }]

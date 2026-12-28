@@ -1,4 +1,5 @@
 /** Ids match the API in backend/app/schemas/profile.py. */
+export const genders = [['female', 'Female'], ['male', 'Male'], ['other', 'Other or prefer not to say']]
 export const diets = [['vegetarian', 'Vegetarian'], ['eggetarian', 'Eggetarian'], ['vegan', 'Vegan'], ['non_vegetarian', 'Non-vegetarian']]
 export const activityLevels = [['low', 'Mostly sitting'], ['light', 'Lightly active'], ['moderate', 'Active most days'], ['high', 'Very active']]
 export const goals = [['balanced_meals', 'Balanced meals'], ['more_protein', 'More protein'], ['more_iron', 'More iron-rich foods'], ['more_calcium', 'More calcium-rich foods'], ['more_fibre', 'More fibre'], ['more_vegetables', 'More vegetables'], ['drink_more_water', 'Drink more water']]

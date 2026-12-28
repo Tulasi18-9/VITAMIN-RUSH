@@ -1,14 +1,26 @@
 import { RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { formatAmount } from '../../utils/foods'
+import { formatAmount, formatRange } from '../../utils/foods'
 import { slots } from '../../utils/tracking'
 import { Conflict } from '../food/FoodCard'
 import FoodImage from '../food/FoodImage'
 import FoodSearch from '../food/FoodSearch'
 
 const totals = { energy: ['Calories', 'kcal'], protein: ['Protein', 'g'], fibre: ['Fibre', 'g'], iron: ['Iron', 'mg'], calcium: ['Calcium', 'mg'] }
-const portion = (food, grams) => (food.serving_label === `${grams} g` ? food.serving_label : `${food.serving_label} (${grams} g)`)
+/** "1 bowl (150 g)", or "1.5 × 1 bowl (225 g)" when the portion was sized to the daily guide. */
+function portion(food, grams) {
+  if (food.serving_label === `${grams} g`) return food.serving_label
+  const times = Number((grams / food.serving_grams).toFixed(2))
+  return `${times === 1 ? '' : `${times} × `}${food.serving_label} (${Math.round(grams)} g)`
+}
+
+function GuideLine({ guide, energy }) {
+  const amount = energy?.amount
+  if (!guide || amount == null) return null
+  const side = amount < guide.energy_low ? 'below' : amount > guide.energy_high ? 'above' : null
+  return <p className="mt-4 text-sm">Your daily guide is {formatRange(guide)}. {side ? `This day is ${side} it. ${side === 'below' ? 'Add a snack or a larger portion' : 'Take smaller portions'}, or make a new plan.` : 'This day fits it.'}</p>
+}
 
 function MealItem({ item, food, busy, onChange }) {
   const [choosing, setChoosing] = useState(false)
@@ -25,7 +37,7 @@ function MealItem({ item, food, busy, onChange }) {
   )
 }
 
-export default function DayView({ day, foods, busy, onReplace, onChange }) {
+export default function DayView({ day, foods, guide, busy, onReplace, onChange }) {
   const partial = day.totals.some((t) => t.partial)
   const high = day.totals.some((t) => t.high)
   return (
@@ -44,6 +56,7 @@ export default function DayView({ day, foods, busy, onReplace, onChange }) {
       <section aria-label="Day total" className="mt-4 rounded-card bg-curry p-6">
         <h2 className="text-xl">Whole day, in these portions</h2>
         <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-5">{day.totals.map((t) => <div key={t.nutrient}><dt className="text-sm">{totals[t.nutrient][0]}</dt><dd className="font-display text-xl font-semibold">{t.partial && t.amount !== null && 'at least '}{formatAmount(t.amount, totals[t.nutrient][1])}{t.high && ' *'}</dd></div>)}</dl>
+        <GuideLine guide={guide} energy={day.totals.find((t) => t.nutrient === 'energy')} />
         {(partial || high) && <p className="mt-4 text-sm">{partial && '"At least" means some foods have no value in our sources. '}{high && '* Includes a value that is probably too high for food made in India.'}</p>}
       </section>
     </>

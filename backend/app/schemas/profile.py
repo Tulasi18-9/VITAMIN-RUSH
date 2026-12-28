@@ -5,6 +5,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 from app.schemas.auth import FullName
 from app.schemas.common import clean_text
 
+Gender = Literal["female", "male", "other"]
 Diet = Literal["vegetarian", "eggetarian", "vegan", "non_vegetarian"]
 ActivityLevel = Literal["low", "light", "moderate", "high"]
 Restriction = Literal[
@@ -36,6 +37,9 @@ class ProfileUpdate(BaseModel):
 
     full_name: FullName
     age: Annotated[int, Field(ge=13, le=120)] | None
+    gender: Gender | None
+    weight_kg: Annotated[float, Field(ge=25, le=300)] | None
+    height_cm: Annotated[int, Field(ge=100, le=250)] | None
     diet: Diet | None
     activity_level: ActivityLevel | None
     weekly_budget_inr: Annotated[int, Field(ge=100, le=100_000)] | None
@@ -44,10 +48,23 @@ class ProfileUpdate(BaseModel):
     goals: Annotated[list[Goal], Field(max_length=20), Unique]
 
 
+class DailyGuide(BaseModel):
+    """An estimate for healthy adults, see app/core/needs.py."""
+
+    energy_low: int
+    energy_high: int
+    protein: int
+    calcium: int
+    iron: int | None
+
+
 class ProfileRead(BaseModel):
     full_name: str
     email: str
     age: int | None
+    gender: Gender | None
+    weight_kg: float | None
+    height_cm: int | None
     diet: Diet | None
     activity_level: ActivityLevel | None
     weekly_budget_inr: int | None
@@ -55,3 +72,6 @@ class ProfileRead(BaseModel):
     restrictions: list[Restriction]
     goals: list[Goal]
     is_complete: bool
+    guide: DailyGuide | None
+    # what the guide does not cover, or why there is none
+    guide_note: str

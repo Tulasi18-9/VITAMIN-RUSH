@@ -13,7 +13,7 @@ import { formatDay, todayIndex, weekStart } from '../utils/week'
 const pill = 'min-h-11 shrink-0 rounded-full border border-cream/35 px-5 font-medium hover:bg-cream/10 aria-pressed:border-turmeric aria-pressed:bg-turmeric aria-pressed:text-forest'
 const MAX_WEEKS = 4
 
-function Week({ start, loaded, isThisWeek }) {
+function Week({ start, loaded, guide, isThisWeek }) {
   const [plan, setPlan] = useState(loaded)
   const [day, setDay] = useState(isThisWeek ? todayIndex() : 0)
   const [view, setView] = useState('meals')
@@ -67,7 +67,7 @@ function Week({ start, loaded, isThisWeek }) {
       {view === 'meals' ? (
         <>
           <div role="group" aria-label="Day" className="mt-6 flex gap-2 overflow-x-auto pb-2">{plan.days.map((d) => <button key={d.day} type="button" aria-pressed={day === d.day} onClick={() => setDay(d.day)} className={pill}>{formatDay(d.date, { weekday: 'short', day: 'numeric' })}</button>)}</div>
-          <DayView day={plan.days[day]} foods={foods} busy={busy} onReplace={(slot) => run(() => replaceMeal(plan.id, day, slot))} onChange={(item, food) => run(() => changeFood(item, food))} />
+          <DayView day={plan.days[day]} foods={foods} guide={guide} busy={busy} onReplace={(slot) => run(() => replaceMeal(plan.id, day, slot))} onChange={(item, food) => run(() => changeFood(item, food))} />
           <ul className="mt-6 max-w-3xl space-y-1 text-sm text-cream/80">{plan.notes.map((n) => <li key={n}>{n}</li>)}</ul>
         </>
       ) : <GroceryList rows={plan.grocery} busy={busy} onTick={tick} onAdd={(name) => run(() => addGrocery(plan.id, name))} onDelete={(row) => run(() => deleteGrocery(row.id), () => setRows((rows) => rows.filter((r) => r.id !== row.id)))} />}
@@ -90,7 +90,7 @@ export default function PlannerPage() {
       {problem ? <div className="mt-8"><LoadError message={problem.message} onRetry={() => { retry(); profile.retry() }} /></div>
         : loading || !data || !profile.data ? <Loader label="Loading your plan" />
           : !profile.data.diet ? <section className="mt-8 max-w-xl rounded-card bg-cream p-8 text-forest"><h2 className="text-2xl">First, tell us your diet</h2><p className="mt-2">We do not plan meals until we know what you eat and avoid.</p><Button to="/profile" variant="dark" className="mt-5">Complete profile</Button></section>
-            : <Week key={start} start={start} loaded={data.plan} isThisWeek={offset === 0} />}
+            : <Week key={start} start={start} loaded={data.plan} guide={profile.data.guide} isThisWeek={offset === 0} />}
     </div>
   )
 }

@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 
 from app.core.meals import BOUGHT_AS_EATEN, PATTERNS, SECTIONS, SHOPPING, SLOTS, STAPLES
 from app.models import FoodItem, GroceryItem, MealPlanItem, User
-from app.services.meals import MealPicker
+from app.services.meals import EXTRA, MealPicker
 from app.services.suitability import find_conflict
 from tests.test_auth import register
 from tests.test_foods import foods, person  # noqa: F401
@@ -154,3 +154,34 @@ def test_plans_are_private(new_client, db):
     db.flush()
     assert db.scalar(select(func.count()).select_from(MealPlanItem)) == 0
     assert db.scalar(select(func.count()).select_from(FoodItem)) >= 129
+
+
+def energy(plan):
+    return [next(t["amount"] for t in d["totals"] if t["nutrient"] == "energy") for d in plan["days"]]
+
+
+@pytest.mark.parametrize("who", [
+    {"gender": "female", "age": 60, "weight_kg": 48, "height_cm": 150, "activity_level": "light"},
+    {"gender": "female", "activity_level": "low"},
+    {"gender": "male", "age": 25, "weight_kg": 72, "height_cm": 175, "activity_level": "moderate"},
+])
+def test_portions_follow_the_daily_guide(client, who):
+    setup_person(client, **who)
+    guide = client.get(f"{API}/profile/me").json()["guide"]
+    plan = make_plan(client)
+    portions = {f["id"]: (f["serving_grams"], f["category"]) for f in plan["foods"]}
+    for item in (i for d in plan["days"] for m in d["meals"] for i in m["items"]):
+        typical, category = portions[item["food_id"]]
+        assert item["grams"] / typical in (0.5, 1, 1.5, 2, 2.5, 3)
+        assert item["grams"] == typical or category in EXTRA
+    fits = [guide["energy_low"] <= e <= guide["energy_high"] for e in energy(plan)]
+    assert sum(fits) >= 5, (guide, energy(plan))
+    assert "daily guide" in plan["notes"][0] and all(isinstance(g["portions"], int) for g in plan["grocery"])
+
+
+def test_portions_stay_typical_without_a_guide(client):
+    setup_person(client, weight_kg=None)
+    plan = make_plan(client)
+    typical = {f["id"]: f["serving_grams"] for f in plan["foods"]}
+    assert all(i["grams"] == typical[i["food_id"]] for d in plan["days"] for m in d["meals"] for i in m["items"])
+    assert "not a calorie target" in plan["notes"][0]

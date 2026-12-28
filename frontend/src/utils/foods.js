@@ -27,6 +27,8 @@ export const inPortion = (food, nutrient, grams = food.serving_grams) => {
   return amount === null || amount === undefined ? null : (amount * grams) / 100
 }
 
+export const formatRange = ({ energy_low: low, energy_high: high }) => `${low.toLocaleString('en-IN')} to ${high.toLocaleString('en-IN')} kcal`
+
 export function formatAmount(value, unit) {
   if (value === null) return 'Not available'
   const text = value === 0 ? '0' : value < 0.1 ? 'under 0.1' : value < 10 ? String(Number(value.toFixed(1))) : Math.round(value).toLocaleString('en-IN')

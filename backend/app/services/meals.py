@@ -1,5 +1,6 @@
 """Builds weekly plans from meal patterns with plain rules. The same rules give the assistant its meal ideas."""
 
+import math
 import random
 import uuid
 from collections import Counter, defaultdict
@@ -9,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.meals import BOUGHT_AS_EATEN, CATEGORY_SECTIONS, OTHER, PATTERNS, SECTIONS, SHOPPING, SLOTS, STAPLES
+from app.core.needs import Guide, daily_guide
 from app.models import FoodItem, GroceryItem, HealthProfile, MealPlan, MealPlanItem, User
 from app.schemas.meal import DayTotal, GroceryRead, Meal, PlanDay, PlanItem, PlanRead
 from app.services.foods import curated_foods, percent_daily_value, to_summary
@@ -17,8 +19,13 @@ from app.services.suitability import caution_notes, find_conflict
 
 TOTALS = ("energy", "protein", "fibre", "iron", "calcium")
 TRIES = 40  # meals drawn for each slot before keeping the best one
+# The largest portion of each food when a day is fitted to the daily guide. The second list is for days that are still short.
+SIZED = {"grains": 2, "dishes": 2, "legumes": 2}
+EXTRA = {"grains": 3, "dishes": 2.5, "legumes": 2.5, "dairy": 2, "nuts": 2, "eggs": 1.5, "meat": 2, "fish": 2}
+STEP, SMALLEST = 0.5, 0.5
+TYPICAL_NOTE = "Portions are typical sizes, not a calorie target. Eat more or less to suit your appetite and activity."
+SIZED_NOTE = "New plans fit portions to your daily guide where they can. It is an estimate, so eat more or less to suit your appetite."
 NOTES = [
-    "Portions are typical sizes, not a calorie target. Eat more or less to suit your appetite and activity.",
     "This is a food idea, not a medical diet. If you have a health condition, check with a doctor or dietitian first.",
 ]
 
@@ -91,12 +98,13 @@ def sync_grocery(plan: MealPlan) -> None:
     for item in plan.items:
         for section, name, _ in _shopping_for(item.food):
             row = needed.setdefault(name, {"section": section, "portions": 0, "grams": 0.0})
-            row["portions"] += 1
+            row["portions"] += item.grams / item.food.serving_grams
             as_eaten = item.food.name in BOUGHT_AS_EATEN or (item.food.category in ("fruit", "nuts") and item.food.name not in SHOPPING)
             row["grams"] = row["grams"] + item.grams if as_eaten and row["grams"] is not None else None
     existing = {row.name.lower(): row for row in plan.grocery}
     rows = [row for row in plan.grocery if row.portions is None and row.name.lower() not in {n.lower() for n in needed}]
     for name, data in needed.items():
+        data["portions"] = math.ceil(round(data["portions"], 2))
         row = existing.get(name.lower()) or GroceryItem(name=name, bought=False)
         for field, value in data.items():
             setattr(row, field, value)
@@ -108,15 +116,48 @@ def _items(day: int, slot: str, foods: tuple[FoodItem, ...]) -> list[MealPlanIte
     return [MealPlanItem(day=day, slot=slot, food=f, food_id=f.id, grams=f.serving_grams) for f in foods]
 
 
+def _calories(items: list[MealPlanItem]) -> float:
+    return sum(i.food.per_100g.get("energy", 0) * i.grams / 100 for i in items)
+
+
+def fit_portions(items: list[MealPlanItem], guide: Guide | None, already: float = 0) -> None:
+    """Sizes items in half portions until the day, including `already` planned calories, is inside the guide or no step helps."""
+    total = already + _calories(items)
+    if guide is None or guide.energy_low <= total <= guide.energy_high:
+        return
+    up, middle = total < guide.energy_low, (guide.energy_low + guide.energy_high) / 2
+    largest = SIZED
+    while total < middle if up else total > middle:
+        steps = []
+        for item in items:
+            size = item.grams / item.food.serving_grams
+            change = item.food.per_100g.get("energy", 0) * item.food.serving_grams / 100 * STEP
+            allowed = size + STEP <= largest.get(item.food.category, 0) and total + change <= guide.energy_high if up else size - STEP >= SMALLEST and total - change >= guide.energy_low
+            if item.food.category in largest and change and allowed:
+                steps.append((size if up else -size, -change, item.food.name, item.day, item.slot, item, change))
+        if not steps:
+            if up and largest is SIZED and total < guide.energy_low:
+                largest = EXTRA
+                continue
+            return
+        *_, item, change = min(steps, key=lambda s: s[:5])  # spread the change over the day, biggest foods first
+        item.grams += item.food.serving_grams * (STEP if up else -STEP)
+        total += change if up else -change
+
+
 def generate(db: Session, user: User, week_start: date, rng: random.Random | None = None) -> PlanRead:
     picker = make_picker(db, user.profile, rng)
+    guide, _ = daily_guide(user.profile)
     items = []
     for day in range(7):
+        planned: list[MealPlanItem] = []
         today: set[str] = set()
         for slot in SLOTS:
             meal = picker.pick(slot, today)
             today |= {f.name for f in meal}
-            items += _items(day, slot, meal)
+            planned += _items(day, slot, meal)
+        fit_portions(planned, guide)
+        items += planned
     if not items:
         raise MealError("None of our foods fit your diet, allergies and restrictions, so we could not make a plan.")
     db.scalar(select(User.id).where(User.id == user.id).with_for_update())  # two clicks at once make one plan
@@ -142,7 +183,9 @@ def replace_meal(db: Session, user: User, plan: MealPlan, day: int, slot: str, r
     meal = picker.pick(slot, {i.food.name for i in others if i.day == day}, avoid=current)
     if not meal:
         raise MealError("We have no other meal that fits your diet, allergies and budget here.")
-    plan.items = others + _items(day, slot, meal)
+    new = _items(day, slot, meal)
+    fit_portions(new, daily_guide(user.profile)[0], _calories([i for i in others if i.day == day]))
+    plan.items = others + new
     sync_grocery(plan)
     db.commit()
     return to_read(plan, user.profile)
@@ -188,5 +231,5 @@ def to_read(plan: MealPlan, profile: HealthProfile) -> PlanRead:
         id=plan.id, week_start=plan.week_start, days=days,
         foods=[to_summary(f, profile) for f in {i.food_id: i.food for i in plan.items}.values()],
         grocery=[GroceryRead(**{f: getattr(r, f) for f in GroceryRead.model_fields}) for r in grocery],
-        notes=NOTES + [COST_NOTE] + caution_notes(profile),
+        notes=[SIZED_NOTE if daily_guide(profile)[0] else TYPICAL_NOTE] + NOTES + [COST_NOTE] + caution_notes(profile),
     )

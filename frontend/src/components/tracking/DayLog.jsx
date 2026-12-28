@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { changePortion, logFoods, logWater, removeFood, removeWater, setWaterGoal, tickHabit } from '../../services/tracking'
+import { formatRange } from '../../utils/foods'
 import { formatTotal, habits, slots, totalNotes } from '../../utils/tracking'
 import MealCard from './MealCard'
 import WaterCard from './WaterCard'
 
 const shown = ['energy', 'protein', 'carbs', 'fat', 'fibre']
 
-/** `loaded` is the saved day, `plan` the weekly meal plan or null. */
-export default function DayLog({ loaded, plan, meta }) {
+/** `loaded` is the saved day, `plan` the weekly meal plan or null, `guide` the person's daily guide or null. */
+export default function DayLog({ loaded, plan, guide: mine, meta }) {
   const [day, setDay] = useState(loaded)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -38,13 +39,14 @@ export default function DayLog({ loaded, plan, meta }) {
         <h2 className="text-xl">Eaten so far</h2>
         <dl className="mt-4 grid grid-cols-2 gap-5 sm:grid-cols-5">
           {shown.map((id) => {
-            const { label, unit, daily_value: guide } = meta.nutrients.find((n) => n.id === id)
+            const { label, unit, daily_value: general } = meta.nutrients.find((n) => n.id === id)
+            const guide = mine?.[id] ?? general
             const total = totals.get(id)
             const percent = guide && total?.amount != null ? Math.round((total.amount / guide) * 100) : null
-            return <div key={id}><dt className="text-sm">{label}</dt><dd><span className="font-display text-xl font-semibold">{formatTotal(total, unit)}</span>{percent !== null && <><span className="block text-sm">{percent}% of {guide} {unit}</span><span aria-hidden="true" className="mt-2 block h-1.5 overflow-hidden rounded-full bg-forest/15"><span className="block h-full rounded-full bg-curry" style={{ width: `${Math.min(percent, 100)}%` }} /></span></>}</dd></div>
+            return <div key={id}><dt className="text-sm">{label}</dt><dd><span className="font-display text-xl font-semibold">{formatTotal(total, unit)}</span>{percent !== null && <><span className="block text-sm">{percent}% of {guide} {unit}</span><span aria-hidden="true" className="mt-2 block h-1.5 overflow-hidden rounded-full bg-forest/15"><span className="block h-full rounded-full bg-curry" style={{ width: `${Math.min(percent, 100)}%` }} /></span></>}{id === 'energy' && mine && <span className="block text-sm">guide: {formatRange(mine)}</span>}</dd></div>
           })}
         </dl>
-        {day.totals.length > 0 && <p className="mt-4 text-sm">{notes} {meta.daily_value_note}</p>}
+        {day.totals.length > 0 && <p className="mt-4 text-sm">{notes} {mine ? 'Calories and protein are compared with the daily guide from your profile, which is an estimate. The other percentages use US FDA Daily Values, a general guide.' : meta.daily_value_note}</p>}
       </section>
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
         <div className="grid gap-4">

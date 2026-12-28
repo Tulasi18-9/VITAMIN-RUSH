@@ -16,6 +16,9 @@ class HealthProfile(TimestampMixin, Base):
     __tablename__ = "health_profiles"
     __table_args__ = (
         CheckConstraint("age BETWEEN 13 AND 120", name="age_range"),
+        CheckConstraint("gender IN ('female', 'male', 'other')", name="gender_known"),
+        CheckConstraint("weight_kg BETWEEN 25 AND 300", name="weight_range"),
+        CheckConstraint("height_cm BETWEEN 100 AND 250", name="height_range"),
         CheckConstraint("weekly_budget_inr BETWEEN 100 AND 100000", name="budget_range"),
         CheckConstraint("water_goal_ml BETWEEN 500 AND 5000", name="water_goal_range"),
         CheckConstraint("diet IN ('vegetarian', 'eggetarian', 'vegan', 'non_vegetarian')", name="diet_known"),
@@ -24,6 +27,9 @@ class HealthProfile(TimestampMixin, Base):
 
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     age: Mapped[int | None]
+    gender: Mapped[str | None] = mapped_column(String(10))
+    weight_kg: Mapped[float | None]
+    height_cm: Mapped[int | None]
     diet: Mapped[str | None] = mapped_column(String(20))
     activity_level: Mapped[str | None] = mapped_column(String(20))
     weekly_budget_inr: Mapped[int | None]

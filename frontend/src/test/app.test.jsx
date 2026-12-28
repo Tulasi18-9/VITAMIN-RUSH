@@ -4,7 +4,7 @@ import { beforeEach, expect, test } from 'vitest'
 import { modules } from '../utils/modules'
 import { asha, emptyDay, failure, fakeServer, open, planKey, slow } from './helpers'
 
-const emptyProfile = { full_name: 'Asha Rao', email: asha.email, age: null, diet: null, activity_level: null, weekly_budget_inr: null, allergies: [], restrictions: [], goals: [], is_complete: false }
+const emptyProfile = { full_name: 'Asha Rao', email: asha.email, age: null, gender: null, weight_kg: null, height_cm: null, diet: null, activity_level: null, weekly_budget_inr: null, allergies: [], restrictions: [], goals: [], is_complete: false, guide: null, guide_note: 'Add your age to see your daily guide.' }
 
 let server
 let calls
@@ -21,7 +21,7 @@ test('every in-page link on the landing page has a target', () => {
 test('a new person registers, fills in a profile and reaches the dashboard', async () => {
   server['POST /auth/register'] = { ...asha, profile_complete: false }
   server['GET /profile/me'] = emptyProfile
-  server['PUT /profile/me'] = (sent) => ({ ...emptyProfile, ...sent, is_complete: true })
+  server['PUT /profile/me'] = (sent) => ({ ...emptyProfile, ...sent, is_complete: true, guide: { energy_low: 1650, energy_high: 2050, protein: 46, calcium: 1000, iron: 29 }, guide_note: 'This is an estimate.' })
   open()
   await userEvent.click(within(screen.getByRole('main')).getAllByRole('link', { name: 'Get Started' })[0])
   await userEvent.type(await screen.findByLabelText('Your name', {}, slow), 'Asha Rao')
@@ -30,13 +30,18 @@ test('a new person registers, fills in a profile and reaches the dashboard', asy
   await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
 
   await userEvent.type(await screen.findByLabelText('Age', {}, slow), '29')
+  expect(screen.getByText('Add your age to see your daily guide.')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('radio', { name: 'Female' }))
+  await userEvent.type(screen.getByLabelText('Weight (kg)'), '55.5')
+  await userEvent.type(screen.getByLabelText('Height (cm)'), '158')
   await userEvent.click(screen.getByRole('radio', { name: 'Vegetarian' }))
   await userEvent.click(screen.getByRole('checkbox', { name: 'Peanut' }))
   await userEvent.type(screen.getByLabelText('Add another allergy'), ' Kiwi {Enter}')
   await userEvent.click(screen.getByRole('checkbox', { name: 'More protein' }))
   await userEvent.click(screen.getByRole('button', { name: 'Save profile' }))
   expect(await screen.findByText('Profile saved')).toBeInTheDocument()
-  expect(calls.at(-1).sent).toEqual({ full_name: 'Asha Rao', age: 29, diet: 'vegetarian', activity_level: null, weekly_budget_inr: null, allergies: ['peanut', 'kiwi'], restrictions: [], goals: ['more_protein'] })
+  expect(screen.getByRole('region', { name: 'Your daily guide' })).toHaveTextContent('1,650 to 2,050 kcal')
+  expect(calls.at(-1).sent).toEqual({ full_name: 'Asha Rao', age: 29, gender: 'female', weight_kg: 55.5, height_cm: 158, diet: 'vegetarian', activity_level: null, weekly_budget_inr: null, allergies: ['peanut', 'kiwi'], restrictions: [], goals: ['more_protein'] })
 
   await userEvent.click(screen.getByRole('link', { name: 'Overview' }))
   expect(await screen.findByRole('heading', { level: 1, name: /, Asha$/ }, slow)).toBeInTheDocument()

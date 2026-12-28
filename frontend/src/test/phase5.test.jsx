@@ -48,6 +48,17 @@ test('a week is planned and a meal is replaced', async () => {
   expect(called('POST /meals/generate')).toHaveLength(2)
 })
 
+test('the planner shows sized portions and the daily guide', async () => {
+  const saved = plan(1)
+  saved.days.forEach((d) => { d.meals[0].items[0].grams = 180 })
+  server[`GET /meals/weekly?week_start=${week}`] = { plan: saved }
+  server['GET /profile/me'] = { diet: 'vegan', guide: { energy_low: 1650, energy_high: 2050, protein: 46, calcium: 1000, iron: 29 } }
+  open('/planner')
+  expect(await screen.findByText('1.5 × 3 idlis (180 g)', {}, slow)).toBeInTheDocument()
+  expect(screen.getAllByText('3 idlis (120 g)')).toHaveLength(3)
+  expect(screen.getByText(/1,650 to 2,050 kcal. This day is below it/)).toBeInTheDocument()
+})
+
 test('the grocery list can be ticked and added to', async () => {
   const saved = plan(1)
   server[`GET /meals/weekly?week_start=${week}`] = { plan: saved }

@@ -51,13 +51,15 @@ Last updated: 2026-12-28. **All seven phases are done and the app is online at h
 - PyMuPDF is pinned to 1.28.2. Version 2 adds about 160 MB of packages we do not need. It also covers what `pdfplumber` and a separate Tesseract would do. Its AGPL licence means a public site must offer its source code.
 - **The assistant answers with plain rules and our own food data.** Ollama is optional and only rewords an answer. A reworded answer that adds a number or a risky word is thrown away and the original is shown.
 - Questions about medicine, supplement doses, diagnosis or emergencies get fixed replies that are never sent to a model.
-- **Meal plans are built from hand-written meal patterns** in `backend/app/core/meals.py`, filtered by diet, allergies, restrictions and budget. Portions are typical sizes, not a calorie target.
+- **Meal plans are built from hand-written meal patterns** in `backend/app/core/meals.py`, filtered by diet, allergies, restrictions and budget. Portions are typical sizes, sized in half steps to fit the daily guide when there is one.
 - The grocery list gives a weight only for food bought as it is eaten. Cooked weights are not shopping weights.
 - **The scanner never decides alone.** It shows its guesses with a match score, and nutrition appears only after the person confirms. Photos are never saved. They are read by a separate process, like reports.
 - The scanner uses Google's AIY food model in `data/food_model`, run with LiteRT.
 - **Charts and averages use only what a person logged.** A day without a log is a gap, never zero, and is left out of averages.
 - Dates come from the person's own calendar, so a log late at night lands on the right day. Food can be logged for the last 60 days.
-- **There is no calorie target.** A safe one needs details we do not collect. Protein, carbohydrate, fat, fibre, iron and calcium are shown beside US FDA Daily Values.
+- **The daily guide is an estimate, not a target.** `backend/app/core/needs.py` works out a calorie range from age, gender, weight, height and usual day (Mifflin-St Jeor times an activity level, plus or minus 10%), and protein, calcium and iron from ICMR-NIN 2020. It keeps weight steady and is never a weight-loss plan.
+- No guide is given outside ages 19 to 78 or when the result is under 1200 kcal. Iron is left out for women over 50, because the ICMR-NIN figure covers monthly blood loss.
+- Without a guide, protein, carbohydrate, fat, fibre, iron and calcium are shown beside US FDA Daily Values.
 - The water goal is chosen by the person. The app does not suggest one, because needs differ and some people must limit fluids.
 - Streaks are worked out from the logs and never stored. Today does not break a streak until it is over.
 - A logged food cannot be deleted from the food list, so nobody loses their history.
@@ -116,6 +118,11 @@ Last updated: 2026-12-28. **All seven phases are done and the app is online at h
 - Accessibility check of every page at desktop and phone size with axe, and fixes for what it found.
 - `render.yaml` and a GitHub workflow that runs all tests.
 
+## After phase 7
+
+- Migration `0007`: gender, weight and height on the profile, all optional.
+- Daily guide on the profile, planner and tracking pages, and meal plans with portions sized to it.
+
 ## Known limitations
 
 - Report reading has been tested with made-up reports and one real report photo. Real lab layouts vary, so some results may be missed. People can add those by hand.
@@ -124,7 +131,9 @@ Last updated: 2026-12-28. **All seven phases are done and the app is online at h
 - Numeric report dates are read day first.
 - The scanner ranked 8 of 12 known dishes first in a small test with real photos. It does not know roti, naan, dosa or plain banana. It cannot measure portions or see hidden ingredients.
 - The assistant understands common English food questions, not free conversation. Ollama rewording has only been tested with a simulated server.
-- Meal plans do not adjust portions to a person's energy needs.
+- The daily guide does not cover pregnancy, breastfeeding or health conditions. The activity level is the person's own choice.
+- Very active or large people may still get some days below their guide. The planner says so on those days.
+- Percentages on food pages, suggestions and the weekly chart still use general US Daily Values, not the daily guide.
 - Chats are kept until the person deletes them.
 - Tracking only covers foods in our list and packaged foods found by barcode. Home recipes cannot be entered as one dish.
 - Water inside food and other drinks is not added to the water total.
