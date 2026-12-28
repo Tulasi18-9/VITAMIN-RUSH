@@ -70,6 +70,10 @@ Photos are read on the server with Google's AIY food model (Apache 2.0), stored 
 
 The assistant works without any AI model. If you want friendlier wording, install [Ollama](https://ollama.com) (free, runs on your computer), run `ollama pull llama3.2:3b`, then set `OLLAMA_URL=http://127.0.0.1:11434` in `.env` and restart. If Ollama is off or changes the facts, the normal answer is shown.
 
+## Tracking
+
+Meals, water and habits are saved by date. The weekly charts and streaks are worked out from those rows each time (`backend/app/services/tracking.py`), so there are no stored totals to go out of date. Never fill a missing day with zero.
+
 ## Settings
 
 `npm run setup` creates `.env` from `.env.example`. Never commit `.env`.
@@ -106,5 +110,5 @@ scripts                  setup, development and food data commands
 - Every error is `{"error": {"code", "message", "details"}}`. The one exception is `/health/ready`, which returns its normal body with status 503.
 - Login uses a JWT in an HttpOnly cookie, so page scripts cannot read it. Protect an endpoint with `CurrentUser` from `backend/app/api/deps.py`, and always filter personal data by that user.
 - Protect a page by placing its route inside `MembersOnly` in `frontend/src/App.jsx`.
-- Unfinished features are never shown as working. Give a module a `path` in `frontend/src/utils/modules.js` only when it works.
+- Unfinished features are never shown as working. Add a module to `frontend/src/utils/modules.js` only when it works.
 - Missing nutrition data is shown as missing, never as zero.

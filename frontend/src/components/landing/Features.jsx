@@ -14,14 +14,11 @@ export default function Features() {
     <section id="features" className="py-20 sm:py-28">
       <div className="container-page">
         <h2 className="max-w-2xl text-4xl sm:text-5xl">Everything between the lab and the kitchen</h2>
-        <p className="mt-4 max-w-2xl text-lg text-cream/80">We are building Vitamin Rush in phases. Each feature shows the phase it arrives in.</p>
+        <p className="mt-4 max-w-2xl text-lg text-cream/80">Every feature below works today and is free to use.</p>
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {modules.map(({ id, name, icon: Icon, text, phase, path }, i) => (
+          {modules.map(({ id, name, icon: Icon, text }, i) => (
             <Reveal key={id} delay={(i % 4) * 0.06} className={`flex min-h-64 flex-col rounded-card p-7 ${look[id] ?? 'glass'}`}>
-              <div className="flex items-start justify-between">
-                <Icon aria-hidden="true" className="size-9" strokeWidth={1.7} />
-                {!path && <span className="rounded-full border border-current px-3 py-1 text-sm">Phase {phase}</span>}
-              </div>
+              <Icon aria-hidden="true" className="size-9" strokeWidth={1.7} />
               <h3 className="mt-auto pt-8 text-2xl">{name}</h3>
               <p className="mt-2">{text}</p>
             </Reveal>

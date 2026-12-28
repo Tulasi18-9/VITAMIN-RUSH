@@ -2,11 +2,11 @@ import { RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatAmount } from '../../utils/foods'
+import { slots } from '../../utils/tracking'
 import { Conflict } from '../food/FoodCard'
 import FoodImage from '../food/FoodImage'
 import FoodSearch from '../food/FoodSearch'
 
-const slots = { breakfast: 'Breakfast', lunch: 'Lunch', snack: 'Evening snack', dinner: 'Dinner' }
 const totals = { energy: ['Calories', 'kcal'], protein: ['Protein', 'g'], fibre: ['Fibre', 'g'], iron: ['Iron', 'mg'], calcium: ['Calcium', 'mg'] }
 const portion = (food, grams) => (food.serving_label === `${grams} g` ? food.serving_label : `${food.serving_label} (${grams} g)`)
 

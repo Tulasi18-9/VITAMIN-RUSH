@@ -164,7 +164,8 @@ def add_grocery(db: Session, plan: MealPlan, name: str) -> None:
     db.commit()
 
 
-def _total(nutrient: str, items: list[MealPlanItem]) -> DayTotal:
+def nutrient_total(nutrient: str, items: list) -> DayTotal:
+    """Adds up one nutrient. Items need a food and grams, so planned and logged foods both work."""
     known = [i for i in items if nutrient in i.food.per_100g]
     return DayTotal(
         nutrient=nutrient, amount=sum(i.food.per_100g[nutrient] * i.grams / 100 for i in known) if known else None,
@@ -180,7 +181,7 @@ def to_read(plan: MealPlan, profile: HealthProfile) -> PlanRead:
     for day in range(7):
         meals = [Meal(slot=s, items=[PlanItem(id=i.id, food_id=i.food_id, grams=i.grams) for i in grouped[day, s]]) for s in SLOTS]
         eaten = [i for s in SLOTS for i in grouped[day, s]]
-        days.append(PlanDay(day=day, date=plan.week_start + timedelta(days=day), meals=meals, totals=[_total(n, eaten) for n in TOTALS]))
+        days.append(PlanDay(day=day, date=plan.week_start + timedelta(days=day), meals=meals, totals=[nutrient_total(n, eaten) for n in TOTALS]))
     order = {name: i for i, name in enumerate(SECTIONS)}
     grocery = sorted(plan.grocery, key=lambda r: (order.get(r.section, 99), r.name))
     return PlanRead(

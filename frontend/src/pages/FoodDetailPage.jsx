@@ -9,6 +9,7 @@ import FoodImage from '../components/food/FoodImage'
 import NutrientTable from '../components/food/NutrientTable'
 import Portion from '../components/food/Portion'
 import SwapList from '../components/food/SwapList'
+import LogFood from '../components/tracking/LogFood'
 import { MAX_COMPARE, useCompare } from '../context/CompareContext'
 import useRequest from '../hooks/useRequest'
 import { getFood, getFoodMeta } from '../services/foods'
@@ -47,6 +48,7 @@ export default function FoodDetailPage() {
       <section aria-labelledby="nutrition-title" className="mt-10">
         <h2 id="nutrition-title" className="text-3xl">Nutrition</h2>
         <div className="mt-4 mb-5"><Portion food={food} grams={portion} setGrams={setGrams} /></div>
+        <div className="mb-5"><LogFood food={food} grams={portion} /></div>
         <NutrientTable food={food} grams={portion} meta={meta.data} />
         <div className="mt-4 space-y-1 text-sm text-cream/80">
           <p>{meta.data.daily_value_note}</p>

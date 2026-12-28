@@ -1,6 +1,6 @@
-# Project status
+    # Project status
 
-Last updated: 2026-12-28. **Phases 1 to 5 are complete. Phase 6 has not started; wait for the owner to ask for it.**
+Last updated: 2026-12-28. **Phases 1 to 6 are complete. Phase 7 has not started; wait for the owner to ask for it.**
 
 ## Phases
 
@@ -11,8 +11,8 @@ Last updated: 2026-12-28. **Phases 1 to 5 are complete. Phase 6 has not started;
 | 3 | Nutrition database, food explorer, comparison, recommendations, swap engine | Done |
 | 4 | Report upload, PDF and OCR extraction, biomarker education | Done |
 | 5 | Assistant, meal planner, grocery list, food scanner | Done |
-| 6 | Meal and water tracking, charts, analytics | Next |
-| 7 | Polish, testing, free deployment | Not started |
+| 6 | Meal and water tracking, charts, analytics | Done |
+| 7 | Polish, testing, free deployment | Next |
 
 ## Decisions
 
@@ -29,7 +29,7 @@ Last updated: 2026-12-28. **Phases 1 to 5 are complete. Phase 6 has not started;
 
 - Do not use turmeric, leaf or saffron as text on cream: the contrast is too low.
 - Local PostgreSQL 17 comes from the `embedded-postgres` npm package, because Docker and PostgreSQL are not installed on the development machine. Production uses Neon through `DATABASE_URL`.
-- Tables are added in the phase that needs them. So far: `users`, `health_profiles`, `food_allergies`, `food_items`, `food_nutrients`, `reports`, `biomarkers`, `meal_plans`, `meal_plan_items`, `grocery_items`, `chat_sessions`, `chat_messages`. Still to come: `meal_logs`, `water_logs`, `habit_logs`.
+- Tables are added in the phase that needs them. So far: `users`, `health_profiles`, `food_allergies`, `food_items`, `food_nutrients`, `reports`, `biomarkers`, `meal_plans`, `meal_plan_items`, `grocery_items`, `chat_sessions`, `chat_messages`, `meal_logs`, `water_logs`, `habit_logs`.
 - **Login sessions:** JWT in an HttpOnly, SameSite=Lax cookie, 7 days. Safer than browser storage for health data. The website and API must share a site in production, so Phase 7 needs an `/api` rewrite on the frontend host.
 - Logging out raises `users.token_version`, which ends that person's sessions on every device.
 - `PUT /profile/me` replaces the whole profile. Unanswered questions are stored as NULL.
@@ -52,6 +52,13 @@ Last updated: 2026-12-28. **Phases 1 to 5 are complete. Phase 6 has not started;
 - The grocery list gives a weight only for food bought as it is eaten. Cooked weights are not shopping weights.
 - **The scanner never decides alone.** It shows its guesses with a match score, and nutrition appears only after the person confirms. Photos are never saved. They are read by a separate process, like reports.
 - The scanner uses Google's AIY food model in `data/food_model`, run with LiteRT.
+- **Charts and averages use only what a person logged.** A day without a log is a gap, never zero, and is left out of averages.
+- Dates come from the person's own calendar, so a log late at night lands on the right day. Food can be logged for the last 60 days.
+- **There is no calorie target.** A safe one needs details we do not collect. Protein, carbohydrate, fat, fibre, iron and calcium are shown beside US FDA Daily Values.
+- The water goal is chosen by the person. The app does not suggest one, because needs differ and some people must limit fluids.
+- Streaks are worked out from the logs and never stored. Today does not break a streak until it is over.
+- A logged food cannot be deleted from the food list, so nobody loses their history.
+- Every chart shows one measure in one colour. Turmeric and leaf are too alike for some colour-blind people to share a chart.
 
 ## Phase 1 delivered
 
@@ -90,6 +97,14 @@ Last updated: 2026-12-28. **Phases 1 to 5 are complete. Phase 6 has not started;
 - Assistant with saved chats that can be deleted, and links to the foods it mentions.
 - Food scanner with confirmation, portion size and search by name when the guess is wrong.
 
+## Phase 6 delivered
+
+- `GET /tracking/day`, `POST /tracking/meals`, `PATCH` and `DELETE /tracking/meals/{id}`, `POST /tracking/water`, `DELETE /tracking/water/{id}`, `PUT /tracking/habits`, `PUT /tracking/goals`, `GET /analytics/weekly`. All need login.
+- Migration `0006`: `meal_logs`, `water_logs`, `habit_logs` and `health_profiles.water_goal_ml`.
+- Day view: four meals, one tap to log a planned meal, portions that can be corrected, water with undo and a personal goal, five habits.
+- Week view: daily averages, a nutrient chart, a water chart, the same numbers as a table, meals and habits by day, streaks and most eaten foods.
+- The dashboard shows today's real numbers. Food pages and the scanner can add a portion to today.
+
 ## Known limitations
 
 - Report reading has only been tested with made-up reports. Real lab layouts vary, so some results may be missed. People can add those by hand.
@@ -100,7 +115,9 @@ Last updated: 2026-12-28. **Phases 1 to 5 are complete. Phase 6 has not started;
 - The assistant understands common English food questions, not free conversation. Ollama rewording has only been tested with a simulated server.
 - Meal plans do not adjust portions to a person's energy needs.
 - Chats are kept until the person deletes them.
-- There is no chart of results over time yet.
+- Tracking only covers foods in our list and packaged foods found by barcode. Home recipes cannot be entered as one dish.
+- Water inside food and other drinks is not added to the water total.
+- There is no chart of lab results over time yet.
 - Ragi, poha and soya chunks are missing because no reliable free data was found.
 - USDA values and recipes are American. Local varieties and home cooking differ.
 - Allergy checks use typical recipes. They cannot replace reading the label. Packaged products are never cleared for people with allergies.
@@ -111,5 +128,4 @@ Last updated: 2026-12-28. **Phases 1 to 5 are complete. Phase 6 has not started;
 - The browser console shows a harmless `THREE.Clock` deprecation warning that comes from React Three Fiber.
 - `docker-compose.yml` and a Neon connection have not been tested.
 - The `embedded-postgres` package is labelled beta by its author. It is only used for local development.
-- Recharts is added in the phase that uses it.
 - Ollama is not installed on the development machine. The assistant works without it.

@@ -6,7 +6,7 @@ const faqs = [
   ['Which diets will it support?', 'Vegetarian, eggetarian, vegan and non-vegetarian, along with your allergies, restrictions and food budget.'],
   ['What will happen to a report I upload?', 'We read it in memory and never save the file. Only the results, the lines they came from and the date are saved to your account, and you can delete them at any time.'],
   ['Where do the nutrition values come from?', 'Foods and Indian dishes use USDA FoodData Central. Packaged products use Open Food Facts. Every food links to its source, and missing values are shown as missing, never as zero.'],
-  ['What can I use today?', 'You can create an account, save your diet and allergies, read a lab report, search and compare foods, find swaps, plan a week of meals with a grocery list, ask the assistant food questions and identify a dish from a photo. Meal and water tracking come next, in Phase 6.'],
+  ['What can I use today?', 'You can create an account, save your diet and allergies, read a lab report, search and compare foods, find swaps, plan a week of meals with a grocery list, ask the assistant food questions, identify a dish from a photo, and log your meals, water and habits to see your week in charts.'],
 ]
 
 export default function Faq() {

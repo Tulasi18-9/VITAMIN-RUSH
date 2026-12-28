@@ -25,6 +25,7 @@ const ReportPage = lazy(() => import('./pages/ReportPage'))
 const ReportsPage = lazy(() => import('./pages/ReportsPage'))
 const ScannerPage = lazy(() => import('./pages/ScannerPage'))
 const SwapPage = lazy(() => import('./pages/SwapPage'))
+const TrackingPage = lazy(() => import('./pages/TrackingPage'))
 
 export default function App() {
   return (
@@ -50,6 +51,7 @@ export default function App() {
               <Route path="/planner" element={<PlannerPage />} />
               <Route path="/assistant" element={<AssistantPage />} />
               <Route path="/scanner" element={<ScannerPage />} />
+              <Route path="/tracking" element={<TrackingPage />} />
               <Route path="/foods" element={<FoodsPage />} />
               <Route path="/foods/:id" element={<FoodDetailPage />} />
               <Route path="/compare" element={<ComparePage />} />

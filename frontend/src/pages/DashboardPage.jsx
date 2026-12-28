@@ -1,49 +1,57 @@
 import { Beef, Droplets, Flame, Wheat } from 'lucide-react'
 import Button from '../components/common/Button'
-import EmptyMetric from '../components/dashboard/EmptyMetric'
+import LoadError from '../components/common/LoadError'
+import Metric from '../components/dashboard/Metric'
 import SystemStatus from '../components/dashboard/SystemStatus'
+import Streaks from '../components/tracking/Streaks'
 import { useAuth } from '../context/AuthContext'
-import { modules } from '../utils/modules'
+import useRequest from '../hooks/useRequest'
+import { getAnalytics, getDay } from '../services/tracking'
+import { formatTotal, formatWater } from '../utils/tracking'
+import { mondayOf, today } from '../utils/week'
 
 const metrics = [
-  { name: 'Calories', icon: Flame, className: 'bg-turmeric text-forest' },
-  { name: 'Protein', icon: Beef, className: 'bg-leaf text-forest' },
-  { name: 'Carbohydrates', icon: Wheat, className: 'bg-saffron text-forest' },
-  { name: 'Water', icon: Droplets, className: 'bg-curry' },
+  { id: 'energy', name: 'Calories', unit: 'kcal', icon: Flame, className: 'bg-turmeric text-forest' },
+  { id: 'protein', name: 'Protein', unit: 'g', icon: Beef, className: 'bg-leaf text-forest' },
+  { id: 'carbs', name: 'Carbohydrates', unit: 'g', icon: Wheat, className: 'bg-saffron text-forest' },
 ]
 
 function greeting(hour = new Date().getHours()) {
   return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
 }
 
+function Today({ day }) {
+  const goal = day.water_goal_ml
+  return (
+    <section aria-label="Today" className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {metrics.map(({ id, unit, ...m }) => { const total = day.totals.find((t) => t.nutrient === id); return <Metric key={id} {...m} value={total && formatTotal(total, unit)} note={total?.high ? '* Probably too high for India' : 'Logged today'} /> })}
+      <Metric name="Water" icon={Droplets} className="bg-curry" value={day.water.length ? formatWater(day.water_ml) : null} note={goal ? `Your goal is ${formatWater(goal)}` : 'Logged today'} />
+    </section>
+  )
+}
+
 export default function DashboardPage() {
   const { user } = useAuth()
-  const phases = [...new Set(modules.filter((m) => !m.path).map((m) => m.phase))].sort()
+  const now = today()
+  const { data, error, retry } = useRequest(now, async (signal) => {
+    const [day, week] = await Promise.all([getDay(now, signal), getAnalytics(mondayOf(now), now, signal)])
+    return { day, week }
+  })
   return (
     <div className="mx-auto max-w-6xl">
       <title>Dashboard | Vitamin Rush</title>
       <h1 className="text-4xl sm:text-5xl">{greeting()}, {user.full_name.split(' ')[0]}</h1>
-      <p className="mt-3 max-w-2xl text-lg text-cream/80">Your numbers will appear here once daily tracking arrives in Phase 6.</p>
+      <p className="mt-3 max-w-2xl text-lg text-cream/80">Here is what you have logged today.</p>
       {!user.profile_complete && (
         <section aria-labelledby="finish-title" className="mt-8 flex flex-wrap items-center justify-between gap-5 rounded-card bg-cream p-7 text-forest">
           <div><h2 id="finish-title" className="text-2xl">Finish your profile</h2><p className="mt-1">Add your age, diet and at least one goal so suggestions can fit you.</p></div>
           <Button to="/profile" variant="dark">Complete profile</Button>
         </section>
       )}
-      <div className="mt-6 flex flex-wrap gap-3"><Button to="/for-you">See foods for you</Button><Button to="/planner" variant="outline">Plan my week</Button><Button to="/reports" variant="outline">Read a report</Button><Button to="/foods" variant="outline">Explore foods</Button></div>
-      <section aria-label="Today" className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{metrics.map((m) => <EmptyMetric key={m.name} {...m} />)}</section>
+      <div className="mt-6 flex flex-wrap gap-3"><Button to="/tracking">Log food or water</Button><Button to="/tracking?view=week" variant="outline">See my week</Button><Button to="/planner" variant="outline">Plan my week</Button><Button to="/for-you" variant="outline">See foods for you</Button><Button to="/reports" variant="outline">Read a report</Button></div>
+      {error ? <div className="mt-8"><LoadError message={error.message} onRetry={retry} /></div> : data ? <Today day={data.day} /> : <p role="status" className="mt-8">Loading today's numbers</p>}
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <section aria-labelledby="next-title" className="glass rounded-card p-7">
-          <h2 id="next-title" className="text-2xl">What gets added next</h2>
-          <ol className="mt-5 divide-y divide-cream/15">
-            {phases.map((phase) => (
-              <li key={phase} className="grid gap-1 py-4 sm:grid-cols-[6rem_1fr]">
-                <span className="font-display font-semibold text-turmeric">Phase {phase}</span>
-                <span>{modules.filter((m) => m.phase === phase && !m.path).map((m) => m.name).join(', ')}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
+        {data && <Streaks streaks={data.week.streaks} />}
         <SystemStatus />
       </div>
     </div>

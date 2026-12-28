@@ -9,3 +9,10 @@ export function weekStart(offset = 0, now = new Date()) {
 }
 export const todayIndex = (now = new Date()) => (now.getDay() + 6) % 7
 export const formatDay = (iso, options) => new Date(`${iso}T00:00`).toLocaleDateString('en-IN', options)
+export const today = (now = new Date()) => toIso(now)
+export function addDays(iso, days) {
+  const day = new Date(`${iso}T00:00`)
+  day.setDate(day.getDate() + days)
+  return toIso(day)
+}
+export const mondayOf = (iso) => weekStart(0, new Date(`${iso}T00:00`))

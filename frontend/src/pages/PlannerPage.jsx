@@ -1,8 +1,8 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import Button from '../components/common/Button'
 import LoadError from '../components/common/LoadError'
 import Loader from '../components/common/Loader'
+import Stepper from '../components/common/Stepper'
 import DayView from '../components/planner/DayView'
 import GroceryList from '../components/planner/GroceryList'
 import useRequest from '../hooks/useRequest'
@@ -86,11 +86,7 @@ export default function PlannerPage() {
     <div className="mx-auto max-w-6xl">
       <title>Meal planner | Vitamin Rush</title>
       <h1 className="text-4xl sm:text-5xl">Weekly meal planner</h1>
-      <div className="mt-6 flex items-center gap-3">
-        <button type="button" aria-label="Earlier week" disabled={offset <= -MAX_WEEKS} onClick={() => setOffset(offset - 1)} className="grid size-11 place-items-center rounded-full border border-cream/40 hover:bg-cream/10 disabled:opacity-40"><ChevronLeft aria-hidden="true" className="size-5" /></button>
-        <p aria-live="polite" className="min-w-36 text-center font-display text-lg font-semibold">{name}</p>
-        <button type="button" aria-label="Later week" disabled={offset >= MAX_WEEKS} onClick={() => setOffset(offset + 1)} className="grid size-11 place-items-center rounded-full border border-cream/40 hover:bg-cream/10 disabled:opacity-40"><ChevronRight aria-hidden="true" className="size-5" /></button>
-      </div>
+      <div className="mt-6"><Stepper unit="week" name={name} onEarlier={() => setOffset(offset - 1)} onLater={() => setOffset(offset + 1)} canGoEarlier={offset > -MAX_WEEKS} canGoLater={offset < MAX_WEEKS} /></div>
       {problem ? <div className="mt-8"><LoadError message={problem.message} onRetry={() => { retry(); profile.retry() }} /></div>
         : loading || !data || !profile.data ? <Loader label="Loading your plan" />
           : !profile.data.diet ? <section className="mt-8 max-w-xl rounded-card bg-cream p-8 text-forest"><h2 className="text-2xl">First, tell us your diet</h2><p className="mt-2">We do not plan meals until we know what you eat and avoid.</p><Button to="/profile" variant="dark" className="mt-5">Complete profile</Button></section>

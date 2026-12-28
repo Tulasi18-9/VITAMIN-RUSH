@@ -41,7 +41,7 @@ test('a new person registers, fills in a profile and reaches the dashboard', asy
   await userEvent.click(screen.getByRole('link', { name: 'Overview' }))
   expect(await screen.findByRole('heading', { level: 1, name: /, Asha$/ }, slow)).toBeInTheDocument()
   expect(screen.queryByText('Finish your profile')).toBeNull()
-  expect(screen.getAllByText('Nothing logged yet')).toHaveLength(4)
+  expect(await screen.findAllByText('Nothing logged yet')).toHaveLength(4)
 })
 
 test('protected pages ask for login, then return there', async () => {

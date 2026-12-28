@@ -9,6 +9,7 @@ import FoodImage from '../components/food/FoodImage'
 import FoodSearch from '../components/food/FoodSearch'
 import NutrientTable from '../components/food/NutrientTable'
 import Portion from '../components/food/Portion'
+import LogFood from '../components/tracking/LogFood'
 import useRequest from '../hooks/useRequest'
 import { getFood, getFoodMeta } from '../services/foods'
 import { analyzePhoto } from '../services/scanner'
@@ -41,6 +42,7 @@ function Estimate({ food, meta }) {
       <div className="flex items-center gap-4"><FoodImage food={food} className="size-16" /><h2 id="estimate" className="text-3xl"><Link to={`/foods/${food.id}`} className="underline-offset-4 hover:underline">{food.name}</Link></h2></div>
       {food.conflict && <Conflict className="mt-4 text-base">{food.conflict}</Conflict>}
       <div className="mt-5 mb-5"><Portion food={food} grams={grams} setGrams={setGrams} /></div>
+      <div className="mb-5"><LogFood food={food} grams={grams} /></div>
       <NutrientTable food={food} grams={grams} meta={meta} />
       <p className="mt-4 max-w-3xl text-sm text-cream/80">This is an estimate for a typical recipe. We cannot measure your portion or see oil, sugar or hidden ingredients in a photo, so never use it to check for allergens. {meta.daily_value_note}{food.fortified.length > 0 && ' * Probably too high for food made in India.'}</p>
     </section>
