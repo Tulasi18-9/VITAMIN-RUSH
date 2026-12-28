@@ -20,6 +20,7 @@ _plain_unit = r"(?:" + "|".join(UNITS.values()) + r")(?![a-z/])"
 _names = [
     (t.id, re.compile(rf"(?:\d{{1,2}}[.)]\s*)?(?:(?:serum|plasma|blood|sr\.?|s\.)[\s,-]*)?(?:{t.names})(?![a-z0-9])", re.I)) for t in TESTS
 ]
+_marker = re.compile(r"[\s*+•·#°]+")  # marks some labs print before a test name, such as "* Ferritin"
 _bracket = re.compile(r"\s*[\[(]([^\])]*)[\])]")
 _other_test = re.compile(r"urin|ratio|random|post|\bpp\b|1\s*[,.]\s*25|ioni[sz]ed|\bcsf\b|\bd2\b|corrected", re.I)
 _qualifier = re.compile(
@@ -76,6 +77,8 @@ def _read_range(text: str) -> tuple[float | None, float | None, bool]:
 
 def read_line(line: str) -> Found | None:
     text = _clean(line)
+    if marker := _marker.match(text):
+        text = text[marker.end():]
     names = [(m.end(), test) for test, pattern in _names if (m := pattern.match(text))]
     if not names:
         return None

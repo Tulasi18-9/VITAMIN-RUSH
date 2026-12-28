@@ -118,7 +118,7 @@ Last updated: 2026-12-28. **All seven phases are done and the app is online at h
 
 ## Known limitations
 
-- Report reading has only been tested with made-up reports. Real lab layouts vary, so some results may be missed. People can add those by hand.
+- Report reading has been tested with made-up reports and one real report photo. Real lab layouts vary, so some results may be missed. People can add those by hand.
 - Only English reports. Each result must be on one line with its name. Blurry, sideways or strongly tilted photos may fail. HEIC photos are not supported.
 - A range with bands or separate ranges for men and women is left empty for the person to fill in.
 - Numeric report dates are read day first.

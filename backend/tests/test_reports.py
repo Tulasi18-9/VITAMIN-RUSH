@@ -66,6 +66,9 @@ def answers(body, **changes):
     ("HbA1c 5.4 % Up to 5.6", ("hba1c", 5.4, "%", None, 5.6, False)),
     ("HDL Cholesterol 52 mg/dL > 40", ("hdl", 52, "mg/dL", 40, None, False)),
     ("Triglycerides 1,250 mg/dL <150", ("triglycerides", 1250, "mg/dL", None, 150, False)),
+    ("* Ferritin 22 ng/mL 13-150", ("ferritin", 22, "ng/mL", 13, 150, False)),
+    ("• 1. Zinc 80 µg/dL 60-120", ("zinc", 80, "µg/dL", 60, 120, False)),
+    ("* Glycated Haemoglobin (HBA1C ) 5.1 % Non-diabetic: <= 5.6 %", ("hba1c", 5.1, "%", None, None, True)),
     # Anything doubtful becomes a gap for the person to fill.
     ("Vitamin D 14.6 ng/mL Deficient <20 Sufficient 30-100", ("vitamin_d", 14.6, "ng/mL", None, None, True)),
     ("Haemoglobin 13 g/dL M: 13-17 F: 12-15", ("haemoglobin", 13, "g/dL", None, None, True)),
@@ -88,6 +91,7 @@ def test_result_lines(line, expected):
     "LDL / HDL Ratio 2.1", "Total Cholesterol/HDL Ratio 4.2", "Albumin (Urine) 12 mg/L", "Calcium (Ionised) 1.2 mmol/L 1.1-1.3",
     "VLDL Cholesterol 22 mg/dL", "Mean Corpuscular Hemoglobin 28 pg 27-32", "Haemoglobin Pending", "Iron", "Iron rich foods 3 times a week",
     "Glucose (Random) 110 mg/dL", "Creatinine 0.8 mg/dL", "",
+    "* Glycosylated hemoglobin is proportional to mean plasma glucose level during previous 6-12 weeks.", "* Approximate mean plasma glucose 99 mg/dL <111", "*",
 ])
 def test_other_lines_are_ignored(line):
     assert read_line(line) is None
