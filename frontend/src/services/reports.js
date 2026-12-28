@@ -3,6 +3,7 @@ import { request } from './api'
 const url = (id) => `/reports/${encodeURIComponent(id)}`
 
 export const listReports = (signal) => request('/reports', { signal })
+export const getProgress = (signal) => request('/reports/progress', { signal })
 export const uploadReport = (file, signal) => request('/reports/upload', { method: 'POST', body: file, signal })
 export const getReport = (id, signal) => request(url(id), { signal })
 export const saveReport = (id, body) => request(url(id), { method: 'PUT', body })

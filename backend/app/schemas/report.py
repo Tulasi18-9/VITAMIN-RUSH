@@ -84,6 +84,31 @@ class ReportSummary(BaseModel):
     outside_count: int | None
 
 
+class ProgressPoint(BaseModel):
+    report_id: uuid.UUID
+    date: date
+    value: float
+    ref_low: float | None
+    ref_high: float | None
+    status: Status
+
+
+class ProgressSeries(BaseModel):
+    """One test in one unit, oldest first. Units are never converted or mixed."""
+
+    test: str
+    label: str
+    unit: str | None
+    points: list[ProgressPoint]
+
+
+class ProgressRead(BaseModel):
+    series: list[ProgressSeries]
+    # reports left out, because the numbers are not checked or there is no sample date
+    unchecked: int
+    undated: int
+
+
 class ReportRead(BaseModel):
     id: uuid.UUID
     created_at: datetime

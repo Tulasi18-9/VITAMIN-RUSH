@@ -122,6 +122,7 @@ Last updated: 2026-12-28. **All seven phases are done and the app is online at h
 
 - Migration `0007`: gender, weight and height on the profile, all optional.
 - Daily guide on the profile, planner and tracking pages, and meal plans with portions sized to it.
+- `GET /reports/progress` and a progress chart on the reports page. It uses only checked results with a sample date, keeps units apart, spaces dates by real time, and never calls a change good or bad.
 
 ## Known limitations
 

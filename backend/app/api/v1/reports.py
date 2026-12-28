@@ -7,7 +7,7 @@ from app.api.deps import CurrentUser, DbSession, read_upload
 from app.core.biomarkers import TESTS
 from app.core.rate_limit import AttemptLimiter
 from app.models import Report
-from app.schemas.report import ReportRead, ReportSummary, ReportUpdate, TestInfo
+from app.schemas.report import ProgressRead, ReportRead, ReportSummary, ReportUpdate, TestInfo
 from app.services import reports as service
 from app.services.file_worker import UploadError
 from app.services.report_upload import MAX_BYTES
@@ -52,6 +52,11 @@ def tests() -> list[TestInfo]:
 @router.get("", summary="Your reports, newest first")
 def list_reports(db: DbSession, user: CurrentUser) -> list[ReportSummary]:
     return service.list_reports(db, user)
+
+
+@router.get("/progress", summary="How each test changed between your checked reports")
+def progress(db: DbSession, user: CurrentUser) -> ProgressRead:
+    return service.progress(db, user)
 
 
 @router.get("/{report_id}")

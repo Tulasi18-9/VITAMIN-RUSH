@@ -1,4 +1,5 @@
 import uuid
+from collections import defaultdict
 from datetime import date
 
 from sqlalchemy import func, select
@@ -6,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.biomarkers import BY_ID
 from app.models import Biomarker, Report, User
-from app.schemas.report import ReportRead, ReportSummary, ReportUpdate, ResultRead
+from app.schemas.report import ProgressPoint, ProgressRead, ProgressSeries, ReportRead, ReportSummary, ReportUpdate, ResultRead
 from app.services.file_worker import UploadError
 from app.services.report_parser import find_date, find_results
 from app.services.report_upload import read_file
@@ -67,6 +68,32 @@ def list_reports(db: Session, user: User) -> list[ReportSummary]:
         )
         for r in reports
     ]
+
+
+def progress(db: Session, user: User) -> ProgressRead:
+    """Tests with results on at least two dates. Only checked numbers with a sample date are used."""
+    reports = db.scalars(select(Report).where(Report.user_id == user.id).order_by(Report.collected_on, Report.created_at)).all()
+    grouped: dict[tuple[str, str | None], list[ProgressPoint]] = defaultdict(list)
+    for report in reports:
+        if not report.checked or report.collected_on is None:
+            continue
+        for row in report.biomarkers:
+            points = grouped[row.test, row.unit]
+            # The same report uploaded twice is one result.
+            if row.value is None or any(p.date == report.collected_on and p.value == row.value for p in points):
+                continue
+            points.append(ProgressPoint(
+                report_id=report.id, date=report.collected_on, value=row.value, ref_low=row.ref_low, ref_high=row.ref_high, status=compare(row),
+            ))
+    order = {test: i for i, test in enumerate(BY_ID)}
+    return ProgressRead(
+        series=[
+            ProgressSeries(test=test, label=BY_ID[test].label, unit=unit, points=points)
+            for (test, unit), points in sorted(grouped.items(), key=lambda g: (order[g[0][0]], g[0][1] or ""))
+            if len({p.date for p in points}) > 1
+        ],
+        unchecked=sum(not r.checked for r in reports), undated=sum(r.checked and r.collected_on is None for r in reports),
+    )
 
 
 def get_report(db: Session, user: User, report_id: uuid.UUID) -> Report | None:

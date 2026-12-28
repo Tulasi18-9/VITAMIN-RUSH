@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import LoadError from '../components/common/LoadError'
 import Loader from '../components/common/Loader'
+import Progress from '../components/reports/Progress'
 import UploadBox from '../components/reports/UploadBox'
 import useRequest from '../hooks/useRequest'
 import { listReports } from '../services/reports'
@@ -25,6 +26,7 @@ export default function ReportsPage() {
           ))}
         </ul>
       )}
+      {data?.length > 0 && <><h2 className="mt-12 text-3xl">Your progress</h2><Progress /></>}
     </div>
   )
 }

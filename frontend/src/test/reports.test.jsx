@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
+import { chartScale, describeChange, sharedRange } from '../utils/reports'
 import { asha, failure, fakeServer, open, slow } from './helpers'
 
 const blank = { status: null, summary: null, about: null, food_nutrient: null }
@@ -15,7 +16,7 @@ let server
 let calls
 beforeEach(() => {
   vi.stubGlobal('scrollTo', () => {});
-  ({ server, calls } = fakeServer({ 'GET /auth/session': { user: asha }, 'GET /reports': [], 'GET /reports/tests': tests, 'GET /reports/r1': report }))
+  ({ server, calls } = fakeServer({ 'GET /auth/session': { user: asha }, 'GET /reports': [], 'GET /reports/progress': { series: [], unchecked: 0, undated: 0 }, 'GET /reports/tests': tests, 'GET /reports/r1': report }))
 })
 const called = (key) => calls.filter((c) => c.key === key)
 
@@ -84,4 +85,53 @@ test('the list shows what still needs checking', async () => {
   open('/reports')
   expect(await screen.findByText('2 results, waiting for you to check', {}, slow)).toBeInTheDocument()
   expect(screen.getByText('1 result, 1 outside the printed range')).toBeInTheDocument()
+})
+
+const point = (report_id, date, value, more) => ({ report_id, date, value, ref_low: 50, ref_high: 170, status: 'within', ...more })
+const listed = { ...report, checked: true, result_count: 1, outside_count: 0 }
+
+test('progress shows each result and how the latest one changed', async () => {
+  server['GET /reports'] = [listed]
+  server['GET /reports/progress'] = { unchecked: 1, undated: 0, series: [
+    { test: 'iron', label: 'Iron', unit: 'µg/dL', points: [point('r1', '2026-03-12', 45, { status: 'below' }), point('r2', '2026-06-29', 62.5)] },
+    { test: 'hba1c', label: 'HbA1c', unit: '%', points: [point('r1', '2026-03-12', 5.6, { ref_low: null, ref_high: 5.6 }), point('r2', '2026-06-29', 5.3, { ref_low: null, ref_high: null, status: 'no_range' })] },
+  ] }
+  open('/reports')
+  const iron = await screen.findByRole('region', { name: 'Iron over time' }, slow)
+  expect(iron).toHaveTextContent('Latest: 62.5 µg/dL on 29 June 2026. That is 17.5 µg/dL higher than on 12 March 2026.')
+  expect(iron).toHaveTextContent('Shaded area: the range printed on your reports, 50 to 170')
+  expect(within(iron).getByRole('row', { name: /12 March 2026 45 µg\/dL 50 to 170 Below range/ })).toBeInTheDocument()
+  expect(within(iron).getByRole('link', { name: '29 June 2026' })).toHaveAttribute('href', '/reports/r2')
+  expect(screen.getByText(/1 report is waiting for you to check/)).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'HbA1c' }))
+  const sugar = screen.getByRole('region', { name: 'HbA1c over time' })
+  expect(sugar).toHaveTextContent('That is 0.3 points lower than')
+  expect(sugar).toHaveTextContent('not the same on every report')
+})
+
+test('progress explains what is needed for a chart', async () => {
+  server['GET /reports'] = [listed]
+  open('/reports')
+  expect(await screen.findByText(/on two of your checked reports with different dates/, {}, slow)).toBeInTheDocument()
+})
+
+test('the shaded area is on the right side of a range with one end', () => {
+  const values = (...all) => all.map((value) => ({ value }))
+  const upTo = chartScale(values(5.9, 5.6, 5.3), { ref_low: null, ref_high: 5.6 })
+  expect(upTo.shade).toEqual([5.2, 5.6])
+  expect(upTo.ticks).toEqual([5.2, 5.4, 5.6, 5.8, 6])
+  expect(chartScale(values(45, 52), { ref_low: 40, ref_high: null }).shade).toEqual([40, 55])
+  expect(chartScale(values(14.6, 38.5), { ref_low: 30, ref_high: 100 }).shade).toEqual([30, 100])
+  // Room is kept on the shaded side even when every result is outside it.
+  const outside = chartScale(values(8, 7), { ref_low: null, ref_high: 6 })
+  expect(outside.shade[0]).toBeLessThan(outside.shade[1])
+  expect(chartScale(values(5, 5), null)).toMatchObject({ shade: null })
+  expect(chartScale(values(0, 0), null).domain[0]).toBe(0)
+})
+
+test('changes and ranges are described exactly', () => {
+  const points = [point('a', '2026-01-01', 1.1), point('b', '2026-02-01', 1.1)]
+  expect(describeChange({ points, unit: null }, (d) => d)).toBe('Latest: 1.1 on 2026-02-01. That is the same as on 2026-01-01.')
+  expect(sharedRange(points)).toEqual({ ref_low: 50, ref_high: 170 })
+  expect(sharedRange([points[0], { ...points[1], ref_high: 160 }])).toBeNull()
 })

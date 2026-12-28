@@ -229,3 +229,32 @@ def test_checked_numbers_are_validated(client):
     assert client.put(url, json=answers(body, results=[])).status_code == 422
     assert client.put(url, json=answers(body, collected_on=str(date.today() + timedelta(days=5)))).status_code == 422
     assert client.get(url).json() == body
+
+
+def add_report(client, day, *results, check=True):
+    body = upload(client, make_pdf()).json()
+    if check:
+        response = client.put(f"{URL}/{body['id']}", json={"collected_on": day, "results": list(results)})
+        assert response.status_code == 200, response.text
+    return body["id"]
+
+
+def test_progress_uses_only_checked_dated_results_in_one_unit(new_client):
+    owner, stranger = new_client(), new_client()
+    register(owner)
+    register(stranger, email="ravi@example.com")
+    assert owner.get(f"{URL}/progress").json() == {"series": [], "unchecked": 0, "undated": 0}
+    iron, sugar = {"test": "iron", "unit": "µg/dL", "ref_low": 50, "ref_high": 170}, {"test": "hba1c", "unit": "%"}
+    late = add_report(owner, "2026-06-29", iron | {"value": 62.5}, sugar | {"value": 5.3})
+    early = add_report(owner, "2026-03-12", iron | {"value": 45}, sugar | {"value": 34, "unit": "mmol/mol"})
+    add_report(owner, "2026-03-12", iron | {"value": 45})  # the same report again
+    add_report(owner, None, iron | {"value": 99})
+    add_report(owner, None, check=False)
+    body = owner.get(f"{URL}/progress").json()
+    assert (body["unchecked"], body["undated"]) == (1, 1)
+    assert [(s["test"], s["unit"]) for s in body["series"]] == [("iron", "µg/dL")]  # HbA1c units differ, so no chart
+    assert [(p["report_id"], p["date"], p["value"], p["status"]) for p in body["series"][0]["points"]] == [
+        (early, "2026-03-12", 45, "below"), (late, "2026-06-29", 62.5, "within")
+    ]
+    assert stranger.get(f"{URL}/progress").json()["series"] == []
+    assert new_client().get(f"{URL}/progress").status_code == 401
