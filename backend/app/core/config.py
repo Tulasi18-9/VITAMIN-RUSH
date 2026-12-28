@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ROOT_DIR / ".env", extra="ignore")
 
     app_name: str = "Vitamin Rush API"
-    app_version: str = "0.1.0"
+    app_version: str = "0.3.0"
     api_prefix: str = "/api/v1"
     environment: Literal["development", "test", "production"] = "development"
     database_url: str

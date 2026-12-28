@@ -5,8 +5,8 @@ const faqs = [
   ['Can Vitamin Rush tell me if I have a deficiency?', 'No. It explains the values printed on a report in plain language. Only a qualified healthcare professional can interpret them for you.'],
   ['Which diets will it support?', 'Vegetarian, eggetarian, vegan and non-vegetarian, along with your allergies, restrictions and food budget.'],
   ['What will happen to a report I upload?', 'The plan is to read the values, save them privately to your account and delete the original file. Uploads open in Phase 4.'],
-  ['Where will the nutrition values come from?', 'USDA FoodData Central, Open Food Facts and a curated Indian food dataset. Missing values will be shown as missing, never as zero.'],
-  ['What can I use today?', 'You can create an account, save your diet, allergies, goals and budget, and explore the nutrient guide on this page. The food explorer comes next, in Phase 3.'],
+  ['Where do the nutrition values come from?', 'Foods and Indian dishes use USDA FoodData Central. Packaged products use Open Food Facts. Every food links to its source, and missing values are shown as missing, never as zero.'],
+  ['What can I use today?', 'You can create an account, save your diet and allergies, search and compare foods, get food ideas and find swaps. The report analyzer comes next, in Phase 4.'],
 ]
 
 export default function Faq() {

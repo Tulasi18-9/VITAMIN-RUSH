@@ -8,6 +8,7 @@
     "dev": "node scripts/dev.mjs",
     "db": "node scripts/dev.mjs --db-only",
     "migrate": "node scripts/run-python.mjs -m alembic upgrade head",
+    "seed": "node scripts/run-python.mjs -m app.seed",
     "test:backend": "node scripts/run-python.mjs -m pytest",
     "test:frontend": "npm --prefix frontend test",
     "build": "npm --prefix frontend run build"

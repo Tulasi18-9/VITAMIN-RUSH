@@ -20,8 +20,10 @@ from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app.api.v1.auth import login_limiter  # noqa: E402
+from app.api.v1.foods import all_lookups, user_lookups  # noqa: E402
 from app.database import SessionLocal, engine, get_db  # noqa: E402
 from app.main import create_app  # noqa: E402
+from app.seed import seed_foods  # noqa: E402
 
 
 @pytest.fixture(scope="session")
@@ -33,6 +35,8 @@ def alembic_config() -> Config:
 def migrated_database(alembic_config):
     assert engine.url.database.endswith("_test")
     command.upgrade(alembic_config, "head")
+    with SessionLocal() as session:
+        seed_foods(session)
     yield
     engine.dispose()
 
@@ -50,7 +54,8 @@ def db():
 @pytest.fixture
 def new_client(db):
     """Makes separate browsers that share the test's database session."""
-    login_limiter._attempts.clear()
+    for limiter in (login_limiter, all_lookups, user_lookups):
+        limiter._attempts.clear()
     app = create_app()
 
     def fresh_db():

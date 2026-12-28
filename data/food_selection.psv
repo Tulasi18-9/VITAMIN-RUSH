@@ -1,0 +1,135 @@
+# Hand-picked foods. Nutrition is NOT here: scripts/build_foods.py copies it from USDA FoodData Central by id.
+# diet = strictest diet that can eat it. allergens and flags include what the food commonly or possibly contains.
+# cost = rough editorial guess for India (1 low, 2 medium, 3 high), not a price. grams = one typical portion.
+# fortified = USDA's value is probably too high for India, so the app does not rely on it. Usually vitamins or minerals added in the US.
+# whey = USDA models paneer as concentrated whole milk with no whey drained off, which overstates what whey carries away.
+# fdc_id|name|other names|category|diet|allergens|flags|cost|grams|portion|fortified
+169757|White rice, cooked|chawal, steamed rice, annam|grains|vegan|||1|150|1 bowl|
+169704|Brown rice, cooked|brown chawal|grains|vegan|||2|150|1 bowl|
+2707713|Roti (chapati)|phulka, chappatti|grains|vegan|wheat|gluten|1|80|2 rotis|
+2707715|Paratha|parantha|grains|vegetarian|wheat,milk|gluten,lactose|1|80|1 paratha|
+2707613|Naan||grains|eggetarian|wheat,milk,egg|gluten,lactose|2|90|1 naan|grain
+2707714|Puri|poori|grains|vegan|wheat|gluten|1|60|2 puris|grain
+2708346|Idli|steamed rice cake|grains|vegan|||1|120|3 idlis|
+2708347|Dosa, plain|dosai, sada dosa|grains|vegan|mustard||1|100|1 dosa|grain
+2708381|Oats, cooked in water|oatmeal, porridge|grains|vegan||gluten|2|200|1 bowl|
+170287|Broken wheat, cooked|dalia, bulgur|grains|vegan|wheat|gluten|1|180|1 bowl|
+168871|Millet, cooked|bajra, foxtail millet, siridhanya|grains|vegan|||1|150|1 bowl|
+170683|Amaranth grain, cooked|rajgira, ramdana|grains|vegan|||2|150|1 bowl|
+2708400|Quinoa, cooked||grains|vegan|||3|150|1 bowl|
+2707709|Whole wheat bread|brown bread, atta bread|grains|vegetarian|wheat,milk,soy,sesame|gluten,lactose|1|60|2 slices|calcium
+2707598|White bread|sandwich bread|grains|vegetarian|wheat,milk,soy,sesame|gluten,lactose|1|60|2 slices|grain,calcium
+2708357|Pasta, cooked|macaroni|grains|vegan|wheat,egg|gluten|2|150|1 bowl|grain
+2708219|Popcorn, plain|makka phulla|grains|vegan|||1|25|1 big bowl|
+2707427|Dal|cooked dal, dal tadka, pappu|dishes|vegetarian|milk,mustard,wheat|onion_garlic,jain,lactose,gluten|1|200|1 bowl|
+2707430|Sambar|sambhar|dishes|vegetarian|milk,mustard,wheat|onion_garlic,jain,lactose,gluten|1|200|1 bowl|
+2709128|Upma|rava upma|dishes|vegetarian|wheat,milk,mustard,peanut,tree nut|gluten,lactose,onion_garlic,jain|1|200|1 bowl|grain,calcium
+2709129|Masala dosa|dosa with potato filling|dishes|vegetarian|milk,mustard|onion_garlic,jain,lactose|2|180|1 dosa|grain
+2709130|Vada|medu vada, vadai|dishes|vegan||onion_garlic,jain|1|80|2 vadas|
+2708730|Samosa|singara|dishes|vegetarian|wheat,milk,mustard|gluten,lactose,onion_garlic,jain|1|100|1 large|grain
+2710066|Pakora|bhaji, bhajiya, pakoda|dishes|vegan|wheat,mustard|gluten,onion_garlic,jain|1|80|4 pieces|
+2709631|Palak paneer|spinach paneer, saag paneer|dishes|vegetarian|milk,tree nut|lactose,onion_garlic,jain|2|200|1 bowl|
+2710067|Vegetable curry|sabzi, mixed veg curry|dishes|vegetarian|milk,mustard,tree nut,wheat|lactose,onion_garlic,jain,gluten|1|200|1 bowl|
+2707431|Lentil curry|masoor curry|dishes|vegetarian|milk,mustard,wheat|lactose,onion_garlic,jain,gluten|1|200|1 bowl|
+2708985|Vegetable biryani|veg biryani|dishes|vegetarian|milk,tree nut|lactose,onion_garlic,jain|2|250|1 plate|grain
+2706538|Chicken biryani|murgh biryani|dishes|non_vegetarian|milk,tree nut|meat,lactose,onion_garlic,jain|2|250|1 plate|grain
+2706437|Chicken curry|murgh curry|dishes|non_vegetarian|milk,tree nut,mustard,wheat|meat,lactose,onion_garlic,jain,gluten|2|200|1 bowl|
+2706460|Fish curry|meen curry, machli curry|dishes|non_vegetarian|fish,shellfish,milk,mustard,wheat|lactose,onion_garlic,jain,gluten|2|200|1 bowl|
+172421|Masoor dal, boiled|red lentils, lentils|legumes|vegan|||1|150|1 bowl|
+172437|Toor dal, boiled|arhar dal, pigeon peas, tuvar|legumes|vegan|||1|150|1 bowl|
+174257|Moong, boiled|green gram, mung beans, moong dal|legumes|vegan|||1|150|1 bowl|
+172427|Urad dal, boiled|black gram, mungo beans|legumes|vegan|||1|150|1 bowl|
+173757|Chickpeas, boiled|kabuli chana, chole, chana|legumes|vegan|||1|150|1 bowl|
+173740|Rajma, boiled|kidney beans|legumes|vegan|||1|150|1 bowl|
+173759|Lobia, boiled|black-eyed peas, cowpeas, chawli|legumes|vegan|||1|150|1 bowl|
+172426|Moth beans, boiled|matki|legumes|vegan|||1|150|1 bowl|
+169137|Moong sprouts, cooked|sprouts, ankurit moong|legumes|vegan|||1|100|1 bowl|
+2707388|Soybeans, cooked|soya beans|legumes|vegan|soy||1|100|1 small bowl|
+172475|Tofu, firm|soya paneer, bean curd|legumes|vegan|soy||2|100|1 block piece|
+172217|Milk, whole|doodh, full cream milk|dairy|vegetarian|milk|lactose|1|240|1 glass|
+171280|Buffalo milk|bhains ka doodh|dairy|vegetarian|milk|lactose|1|240|1 glass|
+171284|Curd, plain|dahi, yogurt, yoghurt|dairy|vegetarian|milk|lactose|1|150|1 bowl|
+2705393|Buttermilk|chaas, mattha|dairy|vegetarian|milk|lactose|1|200|1 glass|milk
+2705740|Paneer|cottage cheese|dairy|vegetarian|milk|lactose|2|80|4 cubes|milk,whey
+2705709|Cheddar cheese|cheese|dairy|vegetarian|milk|lactose|3|30|1 slice|
+2705405|Soy milk, unsweetened|soya milk|drinks|vegan|soy||2|240|1 glass|soymilk
+173424|Egg, boiled|anda, whole egg|eggs|eggetarian|egg|jain|1|100|2 eggs|
+2707200|Egg omelette|omelet, scrambled egg, bhurji|eggs|eggetarian|egg,milk|jain,lactose|1|110|2-egg omelette|
+2705956|Chicken breast, roasted|chicken, murgh|meat|non_vegetarian||meat,jain|2|120|1 piece|
+2705984|Chicken leg, roasted|chicken drumstick, thigh|meat|non_vegetarian||meat,jain|2|120|1 piece|
+171998|Salmon, cooked||fish|non_vegetarian|fish|jain|3|120|1 fillet|
+171994|Mackerel, cooked|bangda, ayala|fish|non_vegetarian|fish|jain|2|120|1 fish|
+172005|Tuna, cooked|skipjack, choora|fish|non_vegetarian|fish|jain|2|120|1 piece|
+174185|Carp, cooked|rohu, katla|fish|non_vegetarian|fish|jain|2|120|1 piece|
+2706363|Prawns, boiled|shrimp, jhinga|fish|non_vegetarian|shellfish|jain|3|100|1 small bowl|
+168463|Spinach, cooked|palak|greens|vegan|||1|100|1 small bowl|
+168462|Spinach, raw|palak|greens|vegan|||1|60|2 handfuls|
+169202|Amaranth leaves, cooked|chaulai, thotakura|greens|vegan|||1|100|1 small bowl|
+168417|Drumstick leaves, cooked|moringa, munagaku|greens|vegan|||1|60|1 small bowl|
+169257|Mustard greens, cooked|sarson ka saag|greens|vegan|mustard||1|100|1 small bowl|
+169997|Coriander leaves|dhania, cilantro, kothimbir|greens|vegan|||1|10|1 handful|
+2709645|Broccoli, cooked|hari gobi|vegetables|vegan|||3|100|1 small bowl|
+2709897|Cauliflower, cooked|gobi, phool gobi|vegetables|vegan|||1|100|1 small bowl|
+2709889|Cabbage, cooked|patta gobi|vegetables|vegan|||1|100|1 small bowl|
+2709660|Carrot, raw|gajar|vegetables|vegan||jain|1|80|1 carrot|
+169146|Beetroot, boiled|chukandar|vegetables|vegan||jain|1|100|1 small bowl|
+2709388|Potato, boiled|aloo|vegetables|vegan||jain|1|150|1 medium|
+2709702|Sweet potato, boiled|shakarkandi|vegetables|vegan||jain|1|150|1 medium|
+2709719|Tomato, raw|tamatar|vegetables|vegan|||1|100|1 medium|
+2709784|Cucumber, raw|kheera|vegetables|vegan|||1|100|1 small bowl|
+2709795|Onion, raw|pyaz|vegetables|vegan||onion_garlic,jain|1|50|1 small|
+170427|Green capsicum, raw|shimla mirch, bell pepper|vegetables|vegan|||1|75|1 small|
+170108|Red capsicum, raw|lal shimla mirch, red bell pepper|vegetables|vegan|||3|75|1 small|
+169261|Okra, cooked|bhindi, lady finger|vegetables|vegan|||1|100|1 small bowl|
+169229|Brinjal, cooked|baingan, eggplant, aubergine|vegetables|vegan||jain|1|100|1 small bowl|
+168394|Bitter gourd, cooked|karela|vegetables|vegan|||1|100|1 small bowl|
+169233|Bottle gourd, cooked|lauki, dudhi, sorakaya|vegetables|vegan|||1|100|1 small bowl|
+168415|Ridge gourd, cooked|turai, sponge gourd, beerakaya|vegetables|vegan|||1|100|1 small bowl|
+170484|Drumstick pods, cooked|sahjan, munagakaya|vegetables|vegan|||1|100|1 small bowl|
+2709692|Pumpkin, cooked|kaddu|vegetables|vegan|||1|100|1 small bowl|
+170420|Green peas, cooked|matar|vegetables|vegan|||1|80|1 small bowl|
+2709852|French beans, cooked|green beans|vegetables|vegan|||1|100|1 small bowl|
+2709937|Mushrooms, cooked|khumb|vegetables|vegan||jain|2|100|1 small bowl|
+2709910|Sweet corn, cooked|makka, bhutta|vegetables|vegan|||1|100|1 cob|
+168452|White radish, cooked|mooli, daikon|vegetables|vegan||jain|1|100|1 small bowl|
+2709224|Banana|kela|fruit|vegan|||1|120|1 medium|
+2709215|Apple|seb|fruit|vegan|||2|180|1 medium|
+2709171|Orange|santra|fruit|vegan|||1|130|1 medium|
+173044|Guava|amrood, jaamakaya|fruit|vegan|||1|100|1 medium|
+169926|Papaya|papita|fruit|vegan|||1|150|1 bowl|
+169910|Mango|aam|fruit|vegan|||2|165|1 bowl|
+2709270|Watermelon|tarbooz|fruit|vegan|||1|200|1 bowl|
+2709260|Pineapple|ananas|fruit|vegan|||1|165|1 bowl|
+169134|Pomegranate|anar|fruit|vegan|||2|100|1 small bowl|
+2709237|Grapes|angoor|fruit|vegan|||2|100|1 small bowl|
+167759|Sapota|chikoo, sapodilla|fruit|vegan|||1|100|1 medium|
+168175|Custard apple|sitaphal, sugar apple|fruit|vegan|||2|100|1 small|
+169086|Lychee|litchi|fruit|vegan|||2|100|10 pieces|
+2709239|Kiwi||fruit|vegan|||3|75|1 kiwi|
+2709283|Strawberries||fruit|vegan|||3|150|1 bowl|
+2709168|Lemon|nimbu|fruit|vegan|||1|50|1 lemon|
+2709223|Avocado|butter fruit|fruit|vegan|||3|100|half|
+168191|Dates|khajur|fruit|vegan|||2|48|2 dates|
+168165|Raisins|kishmish|fruit|vegan|||2|30|1 handful|
+170567|Almonds|badam|nuts|vegan|tree nut||3|25|about 20|
+170162|Cashews|kaju|nuts|vegan|tree nut||3|25|about 16|
+170187|Walnuts|akhrot|nuts|vegan|tree nut||3|25|about 12 halves|
+170184|Pistachios|pista|nuts|vegan|tree nut||3|25|1 handful|
+172430|Peanuts|groundnut, moongphali|nuts|vegan|peanut||1|30|1 handful|
+2707537|Peanut butter||nuts|vegan|peanut||2|32|2 tablespoons|
+170150|Sesame seeds|til, gingelly|nuts|vegan|sesame||1|10|1 tablespoon|
+169414|Flax seeds|alsi, linseed|nuts|vegan|||1|10|1 tablespoon|
+170554|Chia seeds||nuts|vegan|||2|12|1 tablespoon|
+170556|Pumpkin seeds|kaddu ke beej|nuts|vegan|||2|25|1 handful|
+170562|Sunflower seeds|surajmukhi ke beej|nuts|vegan|||2|25|1 handful|
+170169|Coconut, fresh|nariyal|nuts|vegan|||1|30|1 piece|
+171314|Ghee|clarified butter|fats|vegetarian|milk|lactose|2|10|2 teaspoons|
+172337|Mustard oil|sarson ka tel|fats|vegan|mustard||1|10|2 teaspoons|
+171412|Coconut oil|nariyal tel|fats|vegan|||2|10|2 teaspoons|
+2710186|Olive oil||fats|vegan|||3|10|2 teaspoons|
+170174|Coconut water|nariyal pani|drinks|vegan|||2|240|1 glass|
+2709187|Orange juice, fresh|santra juice|drinks|vegan|||2|240|1 glass|
+2710506|Tea with milk|chai|drinks|vegetarian|milk|lactose|1|150|1 cup|milk
+2705686|Firni|phirni, rice pudding|sweets|vegetarian|milk,tree nut|lactose|2|120|1 small bowl|milk,grain
+2705700|Burfi|barfi, milk sweet|sweets|vegetarian|milk,tree nut|lactose|2|40|1 piece|
+2710281|Honey|shahad|sweets|vegetarian||jain|2|20|1 tablespoon|

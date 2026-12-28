@@ -2,6 +2,7 @@ import { Home, LayoutDashboard, LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import Logo from '../components/common/Logo'
+import CompareTray from '../components/food/CompareTray'
 import { useAuth } from '../context/AuthContext'
 import { modules } from '../utils/modules'
 
@@ -19,7 +20,7 @@ export default function AppLayout() {
         <div className="px-2"><Logo /></div>
         <nav aria-label="Dashboard" className="mt-3 flex gap-1 overflow-x-auto lg:mt-8 lg:flex-col">
           {live.map(({ id, name, icon: Icon, path }) => (
-            <NavLink key={id} to={path} end className={({ isActive }) => `${item} ${isActive ? 'bg-turmeric text-forest' : 'hover:bg-cream/10'}`}><Icon aria-hidden="true" className="size-5" />{name}</NavLink>
+            <NavLink key={id} to={path} end={path === '/dashboard'} className={({ isActive }) => `${item} ${isActive ? 'bg-turmeric text-forest' : 'hover:bg-cream/10'}`}><Icon aria-hidden="true" className="size-5" />{name}</NavLink>
           ))}
           <NavLink to="/" className={`${item} hover:bg-cream/10`}><Home aria-hidden="true" className="size-5" />Home page</NavLink>
           <button type="button" onClick={() => logout().catch((e) => setLogoutError(e.message))} className={`${item} hover:bg-cream/10 max-lg:absolute max-lg:top-4 max-lg:right-3`}><LogOut aria-hidden="true" className="size-5" />Log out</button>
@@ -32,7 +33,7 @@ export default function AppLayout() {
           </div>
         )}
       </aside>
-      <main id="main" className="px-5 py-8 sm:px-8 lg:px-10"><Outlet /></main>
+      <main id="main" className="px-5 py-8 sm:px-8 lg:px-10"><Outlet /><CompareTray /></main>
     </div>
   )
 }

@@ -6,9 +6,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.database import engine, get_db
+from app.database import SessionLocal, engine, get_db
 from app.main import create_app
 from app.models import User
+from app.seed import seed_foods
 
 
 def make_user(email="asha@example.com"):
@@ -18,7 +19,7 @@ def make_user(email="asha@example.com"):
 def test_health(client):
     response = client.get("/api/v1/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "version": "0.1.0"}
+    assert response.json() == {"status": "ok", "version": "0.3.0"}
 
 
 def test_ready_reports_database_and_revision(client):
@@ -103,3 +104,5 @@ def test_migrations_match_models_and_reverse(alembic_config):
     assert "users" not in inspect(engine).get_table_names()
     command.upgrade(alembic_config, "head")
     assert "users" in inspect(engine).get_table_names()
+    with SessionLocal() as session:
+        seed_foods(session)  # later tests need the foods back

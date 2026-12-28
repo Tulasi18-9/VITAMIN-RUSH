@@ -4,6 +4,7 @@ import { Route, Routes } from 'react-router-dom'
 import { GuestsOnly, MembersOnly } from './components/auth/RouteGuards'
 import Loader from './components/common/Loader'
 import ScrollManager from './components/common/ScrollManager'
+import { CompareProvider } from './context/CompareContext'
 import AppLayout from './layouts/AppLayout'
 import AuthLayout from './layouts/AuthLayout'
 import MarketingLayout from './layouts/MarketingLayout'
@@ -11,9 +12,14 @@ import LandingPage from './pages/LandingPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const ComparePage = lazy(() => import('./pages/ComparePage'))
+const FoodDetailPage = lazy(() => import('./pages/FoodDetailPage'))
+const FoodsPage = lazy(() => import('./pages/FoodsPage'))
+const ForYouPage = lazy(() => import('./pages/ForYouPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const RegisterPage = lazy(() => import('./pages/RegisterPage'))
+const SwapPage = lazy(() => import('./pages/SwapPage'))
 
 export default function App() {
   return (
@@ -32,8 +38,13 @@ export default function App() {
             </Route>
           </Route>
           <Route element={<MembersOnly />}>
-            <Route element={<AppLayout />}>
+            <Route element={<CompareProvider><AppLayout /></CompareProvider>}>
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/foods" element={<FoodsPage />} />
+              <Route path="/foods/:id" element={<FoodDetailPage />} />
+              <Route path="/compare" element={<ComparePage />} />
+              <Route path="/swap" element={<SwapPage />} />
+              <Route path="/for-you" element={<ForYouPage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
           </Route>

@@ -77,6 +77,8 @@ try {
     }
     const migrated = spawnSync(python, ['-m', 'alembic', 'upgrade', 'head'], { cwd: backend, stdio: 'inherit' })
     if (migrated.status !== 0) throw new Error('Database migration failed.')
+    const seeded = spawnSync(python, ['-m', 'app.seed'], { cwd: backend, stdio: 'inherit' })
+    if (seeded.status !== 0) throw new Error('Loading the food database failed.')
     start(python, ['-m', 'uvicorn', 'app.main:app', '--reload', '--reload-dir', 'app', '--port', '8000'], backend)
     start(process.execPath, ['node_modules/vite/bin/vite.js', '--strictPort'], path.join(root, 'frontend'))
     console.log('\nWeb: http://localhost:5173   API docs: http://127.0.0.1:8000/docs\n')

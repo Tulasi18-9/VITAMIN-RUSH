@@ -12,7 +12,7 @@ You need [Node.js](https://nodejs.org) 22.12 or newer, plus either [uv](https://
 
 ```powershell
 npm run setup   # first time only
-npm run dev     # database, migrations, API and website
+npm run dev     # database, migrations, food data, API and website
 ```
 
 - Website: http://localhost:5173
@@ -43,6 +43,17 @@ npm run migrate
 
 Read the generated file before applying it.
 
+## Food data
+
+`npm run dev` loads `data/foods.json` into the database each time it starts. To load it by hand, run `npm run seed`. Running it again updates foods and never duplicates them.
+
+To add or change a food, edit `data/food_selection.psv`, then follow the steps at the top of `scripts/build_foods.py`. Nutrition values are always copied from the source. Never type them in.
+
+| Source | Used for | Licence |
+|---|---|---|
+| [USDA FoodData Central](https://fdc.nal.usda.gov) | The 129 built-in foods | Public domain |
+| [Open Food Facts](https://world.openfoodfacts.org) | Barcode lookup, needs internet | Open Database License; credit is shown on each product. Photos are CC BY-SA. |
+
 ## Settings
 
 `npm run setup` creates `.env` from `.env.example`. Never commit `.env`.
@@ -68,7 +79,8 @@ frontend/src/pages       one file per route
 frontend/src/components  reusable UI, grouped by feature
 frontend/src/services    API calls
 frontend/src/styles      design tokens (all brand colours)
-scripts                  setup and development commands
+data                     food list and nutrition values
+scripts                  setup, development and food data commands
 ```
 
 ## Conventions

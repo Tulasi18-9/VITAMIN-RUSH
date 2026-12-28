@@ -5,7 +5,8 @@ const look = {
   reports: 'lg:col-span-2 bg-curry',
   swap: 'lg:col-span-2 bg-turmeric text-forest',
   planner: 'lg:col-span-2 bg-leaf text-forest',
-  profile: 'lg:col-span-2 bg-saffron text-forest',
+  foryou: 'bg-saffron text-forest',
+  profile: 'glass sm:max-lg:col-span-2',
 }
 
 export default function Features() {

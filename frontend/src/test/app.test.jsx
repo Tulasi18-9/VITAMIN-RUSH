@@ -1,38 +1,14 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, expect, test, vi } from 'vitest'
-import App from '../App'
-import { AuthProvider } from '../context/AuthContext'
+import { beforeEach, expect, test } from 'vitest'
 import { modules } from '../utils/modules'
+import { asha, failure, fakeServer, open, slow } from './helpers'
 
-const open = (path = '/') => render(<MemoryRouter initialEntries={[path]}><AuthProvider><App /></AuthProvider></MemoryRouter>)
-const asha = { id: '1', email: 'asha@example.com', full_name: 'Asha Rao', profile_complete: true }
 const emptyProfile = { full_name: 'Asha Rao', email: asha.email, age: null, diet: null, activity_level: null, weekly_budget_inr: null, allergies: [], restrictions: [], goals: [], is_complete: false }
-const slow = { timeout: 5000 }
 
-/** Fake server. Each route is a body, a [status, body] pair, an Error, or a function of the request body. */
 let server
 let calls
-beforeEach(() => {
-  calls = []
-  server = {
-    'GET /auth/session': { user: null },
-    'GET /health/ready': { status: 'ready', database: 'connected', schema_revision: '0002' },
-  }
-  vi.stubGlobal('fetch', async (url, { method, body }) => {
-    const key = `${method} ${url.replace('/api/v1', '')}`
-    const sent = body && JSON.parse(body)
-    calls.push({ key, sent })
-    let answer = server[key]
-    if (typeof answer === 'function') answer = answer(sent)
-    if (answer instanceof Error) throw answer
-    if (answer === undefined) throw new Error(`No fake route for ${key}`)
-    const [status, data] = Array.isArray(answer) ? answer : [200, answer]
-    return new Response(status === 204 ? null : JSON.stringify(data), { status })
-  })
-})
-const failure = (status, message, details = []) => [status, { error: { code: 'x', message, details } }]
+beforeEach(() => { ({ server, calls } = fakeServer()) })
 
 test('every in-page link on the landing page has a target', () => {
   const { container } = open()
