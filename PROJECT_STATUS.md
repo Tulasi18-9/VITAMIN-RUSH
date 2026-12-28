@@ -1,6 +1,6 @@
     # Project status
 
-Last updated: 2026-12-28. **Phases 1 to 6 are complete. Phase 7 has not started; wait for the owner to ask for it.**
+Last updated: 2026-12-28. **All seven phases are built. The app is not online yet: the owner needs to create the GitHub, Neon and Render accounts. Steps are in README.md.**
 
 ## Phases
 
@@ -12,7 +12,7 @@ Last updated: 2026-12-28. **Phases 1 to 6 are complete. Phase 7 has not started;
 | 4 | Report upload, PDF and OCR extraction, biomarker education | Done |
 | 5 | Assistant, meal planner, grocery list, food scanner | Done |
 | 6 | Meal and water tracking, charts, analytics | Done |
-| 7 | Polish, testing, free deployment | Next |
+| 7 | Polish, testing, free deployment | Built, waiting to go online |
 
 ## Decisions
 
@@ -28,9 +28,12 @@ Last updated: 2026-12-28. **Phases 1 to 6 are complete. Phase 7 has not started;
 | Highlight | saffron | `#FFE08A` |
 
 - Do not use turmeric, leaf or saffron as text on cream: the contrast is too low.
+- **Hosting: one free Render service plus Neon.** The API serves the built website, so login cookies stay on one site and no `/api` rewrite is needed. This replaces the idea of a separate frontend host.
+- In production the API documentation is hidden, and every answer carries security headers. Inline scripts are blocked.
+- The login limit counts by visitor address and email. Behind Render every visitor may share an address, which makes it a limit for each email. We do not trust address headers, because visitors can fake them.
 - Local PostgreSQL 17 comes from the `embedded-postgres` npm package, because Docker and PostgreSQL are not installed on the development machine. Production uses Neon through `DATABASE_URL`.
 - Tables are added in the phase that needs them. So far: `users`, `health_profiles`, `food_allergies`, `food_items`, `food_nutrients`, `reports`, `biomarkers`, `meal_plans`, `meal_plan_items`, `grocery_items`, `chat_sessions`, `chat_messages`, `meal_logs`, `water_logs`, `habit_logs`.
-- **Login sessions:** JWT in an HttpOnly, SameSite=Lax cookie, 7 days. Safer than browser storage for health data. The website and API must share a site in production, so Phase 7 needs an `/api` rewrite on the frontend host.
+- **Login sessions:** JWT in an HttpOnly, SameSite=Lax cookie, 7 days. Safer than browser storage for health data.
 - Logging out raises `users.token_version`, which ends that person's sessions on every device.
 - `PUT /profile/me` replaces the whole profile. Unanswered questions are stored as NULL.
 - A profile counts as complete with an age, a diet and at least one goal.
@@ -105,6 +108,14 @@ Last updated: 2026-12-28. **Phases 1 to 6 are complete. Phase 7 has not started;
 - Week view: daily averages, a nutrient chart, a water chart, the same numbers as a table, meals and habits by day, streaks and most eaten foods.
 - The dashboard shows today's real numbers. Food pages and the scanner can add a portion to today.
 
+## Phase 7 delivered
+
+- `PUT /auth/password` (logs out other devices) and `POST /auth/delete` (removes the person and everything saved).
+- Website served by the API in production, security headers, compression, and a limit on sign-ups.
+- Account section on the profile page, privacy page, source code link, and today's plan on the dashboard.
+- Accessibility check of every page at desktop and phone size with axe, and fixes for what it found.
+- `render.yaml` and a GitHub workflow that runs all tests.
+
 ## Known limitations
 
 - Report reading has only been tested with made-up reports. Real lab layouts vary, so some results may be missed. People can add those by hand.
@@ -122,10 +133,12 @@ Last updated: 2026-12-28. **Phases 1 to 6 are complete. Phase 7 has not started;
 - USDA values and recipes are American. Local varieties and home cooking differ.
 - Allergy checks use typical recipes. They cannot replace reading the label. Packaged products are never cleared for people with allergies.
 - There is no live price data. Only packaged products have photos; other foods show an icon.
-- No forgotten-password email, email verification, password change or account deletion yet.
-- The login limit is kept in memory, so it resets when the server restarts and assumes one server process. Behind a hosting proxy, Uvicorn must be told to trust the proxy's address headers.
+- No forgotten-password email or email verification. Render's free plan blocks email sending. Someone who forgets their password cannot get back in.
+- The login limit is kept in memory, so it resets when the server restarts and assumes one server process.
 - The 3D library is about 245 kB compressed. It loads separately, after the page, and is skipped for people who prefer reduced motion.
 - The browser console shows a harmless `THREE.Clock` deprecation warning that comes from React Three Fiber.
-- `docker-compose.yml` and a Neon connection have not been tested.
+- `docker-compose.yml`, Neon, Render and the GitHub test workflow have not been tried for real yet. The production setup was tested on the development machine with the same commands.
+- Optional extras from the original plan were not built: Nutrition DNA, What Can I Eat Today, challenges and recipes.
+- Pillow 13.0.0 has one known flaw with no fixed version yet (GHSA-rr9w-vmjp-9cg9). It needs TIFF files and ImageMath, and the app uses neither. Update Pillow when a fix is out.
 - The `embedded-postgres` package is labelled beta by its author. It is only used for local development.
 - Ollama is not installed on the development machine. The assistant works without it.

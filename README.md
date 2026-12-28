@@ -74,6 +74,26 @@ The assistant works without any AI model. If you want friendlier wording, instal
 
 Meals, water and habits are saved by date. The weekly charts and streaks are worked out from those rows each time (`backend/app/services/tracking.py`), so there are no stored totals to go out of date. Never fill a missing day with zero.
 
+## Put it online for free
+
+One free [Render](https://render.com) service runs the API and serves the website. The database is on [Neon](https://neon.com). `render.yaml` holds all the settings.
+
+1. **GitHub:** create a public repository and push this code to it.
+2. **Neon:** sign up and create a project with PostgreSQL 17 in AWS Asia Pacific (Singapore). Open Connect, turn connection pooling off, and copy the connection string. Treat it like a password.
+3. **Render:** sign up, choose New, then Blueprint, and pick the repository. Paste the connection string as `DATABASE_URL` and the GitHub address of the code as `VITE_SOURCE_URL`. Render makes the login secret itself.
+4. Wait for the first build, then open the address Render shows.
+
+After that, every push to `main` updates the website. Database changes and the food list are applied at each start.
+
+What free means:
+
+- The website sleeps after 15 minutes without visitors. The next visit takes about a minute.
+- The server has 512 MB of memory and a small share of a processor, so scanned reports are slower than on your computer. A long scan may pass the 45 second limit.
+- Neon gives 1 GB of storage and 100 compute hours a month, and does not expire.
+- Free plans can change. Check both websites before you rely on them.
+
+GitHub runs all tests on every push (`.github/workflows/test.yml`).
+
 ## Settings
 
 `npm run setup` creates `.env` from `.env.example`. Never commit `.env`.
@@ -86,6 +106,7 @@ Meals, water and habits are saved by date. The weekly charts and streaks are wor
 | `ENVIRONMENT` | `development`, `test` or `production`. Production cookies need HTTPS. |
 | `CORS_ORIGINS` | Websites allowed to call the API, separated by commas |
 | `OLLAMA_URL`, `OLLAMA_MODEL` | Optional, see above. Empty means Ollama is not used. |
+| `VITE_SOURCE_URL` | Optional, set when building. Shows a source code link in the footer. |
 | `VITE_API_URL` | Optional, set when building the frontend if the API is on another domain. Must end in `/api/v1`. |
 
 ## Layout
@@ -101,8 +122,13 @@ frontend/src/components  reusable UI, grouped by feature
 frontend/src/services    API calls
 frontend/src/styles      design tokens (all brand colours)
 data                     food list, nutrition values, OCR language file and food photo model
+render.yaml              free hosting settings
 scripts                  setup, development and food data commands
 ```
+
+## Licence
+
+The code is free under the [GNU AGPL v3](LICENSE), the same licence as PyMuPDF. Food data, the OCR language file and the food photo model keep their own licences, listed above.
 
 ## Conventions
 

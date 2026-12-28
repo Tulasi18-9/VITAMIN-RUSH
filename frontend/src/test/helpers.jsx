@@ -15,10 +15,11 @@ export const emptyDay = { date: now, items: [], foods: [], totals: [], water: []
 export const emptyWeek = { week_start: weekStart(), days: Array.from({ length: 7 }, (_, i) => ({ date: addDays(weekStart(), i), slots: [], totals: [], water_ml: null, habits: [] })), averages: [], water_average_ml: null, water_days: 0, water_goal_ml: null, foods: [], streaks: [] }
 export const dayKey = `GET /tracking/day?date=${now}`
 export const weekKey = `GET /analytics/weekly?week_start=${weekStart()}&today=${now}`
+export const planKey = `GET /meals/weekly?week_start=${weekStart()}`
 
 /** Fake server. Each route is a body, a [status, body] pair, an Error, or a function of the request body. */
 export function fakeServer(routes) {
-  const server = { 'GET /auth/session': { user: null }, 'GET /health/ready': { status: 'ready', database: 'connected', schema_revision: '0006' }, [dayKey]: emptyDay, [weekKey]: emptyWeek, ...routes }
+  const server = { 'GET /auth/session': { user: null }, [dayKey]: emptyDay, [weekKey]: emptyWeek, [planKey]: { plan: null }, ...routes }
   const calls = []
   vi.stubGlobal('fetch', async (url, { method, body }) => {
     const key = `${method} ${url.replace('/api/v1', '')}`

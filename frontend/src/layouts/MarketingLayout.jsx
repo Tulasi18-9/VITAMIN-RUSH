@@ -12,6 +12,9 @@ const links = [
   ['FAQ', '/#faq'],
 ]
 
+/** Address of the public code, set when building. */
+const source = import.meta.env.VITE_SOURCE_URL
+
 export default function MarketingLayout() {
   const [open, setOpen] = useState(false)
   const member = useAuth().status === 'member'
@@ -49,7 +52,8 @@ export default function MarketingLayout() {
             <p className="mt-3 max-w-xl text-sm text-cream/75">Vitamin Rush provides nutrition education. It does not diagnose conditions, prescribe treatment or replace a qualified healthcare professional.</p>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 text-sm">
-            {[...links, ['Dashboard', '/dashboard']].map(([label, to]) => <Link key={to} to={to} className="flex min-h-11 items-center underline-offset-4 hover:underline">{label}</Link>)}
+            {[...links, ['Dashboard', '/dashboard'], ['Privacy', '/privacy']].map(([label, to]) => <Link key={to} to={to} className="flex min-h-11 items-center underline-offset-4 hover:underline">{label}</Link>)}
+            {source && <a href={source} target="_blank" rel="noreferrer" className="flex min-h-11 items-center underline-offset-4 hover:underline">Source code</a>}
           </nav>
         </div>
       </footer>

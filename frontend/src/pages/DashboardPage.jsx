@@ -2,10 +2,11 @@ import { Beef, Droplets, Flame, Wheat } from 'lucide-react'
 import Button from '../components/common/Button'
 import LoadError from '../components/common/LoadError'
 import Metric from '../components/dashboard/Metric'
-import SystemStatus from '../components/dashboard/SystemStatus'
+import TodayPlan from '../components/dashboard/TodayPlan'
 import Streaks from '../components/tracking/Streaks'
 import { useAuth } from '../context/AuthContext'
 import useRequest from '../hooks/useRequest'
+import { getWeek } from '../services/meals'
 import { getAnalytics, getDay } from '../services/tracking'
 import { formatTotal, formatWater } from '../utils/tracking'
 import { mondayOf, today } from '../utils/week'
@@ -34,8 +35,9 @@ export default function DashboardPage() {
   const { user } = useAuth()
   const now = today()
   const { data, error, retry } = useRequest(now, async (signal) => {
-    const [day, week] = await Promise.all([getDay(now, signal), getAnalytics(mondayOf(now), now, signal)])
-    return { day, week }
+    const start = mondayOf(now)
+    const [day, week, planned] = await Promise.all([getDay(now, signal), getAnalytics(start, now, signal), getWeek(start, signal)])
+    return { day, week, plan: planned.plan }
   })
   return (
     <div className="mx-auto max-w-6xl">
@@ -50,10 +52,7 @@ export default function DashboardPage() {
       )}
       <div className="mt-6 flex flex-wrap gap-3"><Button to="/tracking">Log food or water</Button><Button to="/tracking?view=week" variant="outline">See my week</Button><Button to="/planner" variant="outline">Plan my week</Button><Button to="/for-you" variant="outline">See foods for you</Button><Button to="/reports" variant="outline">Read a report</Button></div>
       {error ? <div className="mt-8"><LoadError message={error.message} onRetry={retry} /></div> : data ? <Today day={data.day} /> : <p role="status" className="mt-8">Loading today's numbers</p>}
-      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
-        {data && <Streaks streaks={data.week.streaks} />}
-        <SystemStatus />
-      </div>
+      {data && <div className="mt-4 grid items-start gap-4 lg:grid-cols-2"><TodayPlan plan={data.plan} date={now} /><Streaks streaks={data.week.streaks} /></div>}
     </div>
   )
 }

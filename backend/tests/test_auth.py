@@ -6,8 +6,10 @@ from pydantic import ValidationError
 from sqlalchemy import select
 
 from app.api.deps import SESSION_COOKIE
+from app.api.v1.auth import register_limiter
 from app.core.config import Settings, get_settings
-from app.models import User
+from app.database import Base
+from app.models import HealthProfile, User
 
 ASHA = {"full_name": "Asha Rao", "email": "asha@example.com", "password": "mango-lassi-42"}
 LOGIN = {"email": ASHA["email"], "password": ASHA["password"]}
@@ -126,3 +128,48 @@ def test_other_websites_cannot_send_changes(client):
 def test_short_signing_secret_is_refused():
     with pytest.raises(ValidationError):
         Settings(jwt_secret="short")
+
+
+def change(client, current=ASHA["password"], new="coconut-chutney-7"):
+    return client.put("/api/v1/auth/password", json={"current_password": current, "new_password": new})
+
+
+def test_changing_the_password_logs_out_other_devices(new_client):
+    phone, laptop = new_client(), new_client()
+    register(phone)
+    laptop.post("/api/v1/auth/login", json=LOGIN)
+    assert change(phone, current="wrong-password").status_code == 403
+    assert change(phone, new="short").status_code == 422
+    assert session_user(laptop)
+    assert change(phone).status_code == 200
+    assert session_user(phone) and session_user(laptop) is None
+    assert laptop.post("/api/v1/auth/login", json=LOGIN).status_code == 401
+    assert laptop.post("/api/v1/auth/login", json=LOGIN | {"password": "coconut-chutney-7"}).status_code == 200
+
+
+def test_deleting_an_account_needs_the_password_and_removes_everything(client, db):
+    register(client)
+    assert client.post("/api/v1/auth/delete", json={"password": "wrong-password"}).status_code == 403
+    assert session_user(client)
+    assert client.post("/api/v1/auth/delete", json={"password": ASHA["password"]}).status_code == 204
+    assert session_user(client) is None
+    assert db.scalar(select(User)) is None and db.scalar(select(HealthProfile)) is None
+    assert client.post("/api/v1/auth/login", json=LOGIN).status_code == 401
+    assert register(client).status_code == 201
+
+
+def test_every_personal_table_goes_with_the_account():
+    kept = {"users", "food_items", "food_nutrients"}
+    for table in Base.metadata.tables.values():
+        parents = [fk for fk in table.foreign_keys if fk.column.table.name not in ("food_items",)]
+        assert table.name in kept or any(fk.ondelete == "CASCADE" for fk in parents), table.name
+
+
+def test_password_checks_and_sign_ups_are_limited(client, monkeypatch):
+    register(client)
+    for _ in range(10):
+        assert change(client, current="wrong-password").status_code == 403
+    assert change(client).status_code == 429
+    assert client.post("/api/v1/auth/delete", json={"password": ASHA["password"]}).status_code == 429
+    monkeypatch.setattr(register_limiter, "limit", 1)
+    assert register(client, email="ravi@example.com").status_code == 429

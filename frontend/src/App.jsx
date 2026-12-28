@@ -19,6 +19,7 @@ const FoodsPage = lazy(() => import('./pages/FoodsPage'))
 const ForYouPage = lazy(() => import('./pages/ForYouPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const PlannerPage = lazy(() => import('./pages/PlannerPage'))
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const RegisterPage = lazy(() => import('./pages/RegisterPage'))
 const ReportPage = lazy(() => import('./pages/ReportPage'))
@@ -35,6 +36,7 @@ export default function App() {
         <Routes>
           <Route element={<MarketingLayout />}>
             <Route index element={<LandingPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
           <Route element={<GuestsOnly />}>

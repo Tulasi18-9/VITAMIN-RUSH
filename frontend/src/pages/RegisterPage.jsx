@@ -11,6 +11,7 @@ export default function RegisterPage() {
       <h1 className="text-4xl sm:text-5xl">Create your account</h1>
       <p className="mt-3">Already have one? <Link to="/login" className="font-semibold underline underline-offset-4">Log in</Link></p>
       <AuthForm fields={['full_name', 'email', 'password']} schema={registerSchema} submitLabel="Create account" onSubmit={register} passwordHint="At least 10 characters. A few random words work well." passwordAutoComplete="new-password" />
+      <p className="mt-5 text-sm">Your answers stay private to your account. Read <Link to="/privacy" className="font-semibold underline underline-offset-4">how we handle your data</Link>.</p>
     </>
   )
 }

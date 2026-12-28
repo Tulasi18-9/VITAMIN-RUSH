@@ -13,12 +13,10 @@ export default function NutrientTable({ food, grams, meta }) {
               const amount = inPortion(food, n.id, grams)
               const percent = amount !== null && n.daily_value ? Math.round((amount / n.daily_value) * 100) : null
               return (
-                <div key={n.id} className="py-3">
-                  <div className="flex justify-between gap-3">
-                    <dt>{n.label}{food.fortified.includes(n.id) && <span title="Probably too high for food made in India"> *</span>}</dt>
-                    <dd className={amount === null ? 'text-cream/75 italic' : 'font-semibold'}>{formatAmount(amount, n.unit)}{percent !== null && <span className="font-normal text-cream/75"> ({percent}%)</span>}</dd>
-                  </div>
-                  {percent !== null && <div aria-hidden="true" className="mt-2 h-1.5 rounded-full bg-cream/15"><div className={`h-full rounded-full ${['sodium', 'saturated_fat'].includes(n.id) ? 'bg-cream' : 'bg-turmeric'}`} style={{ width: `${Math.min(percent, 100)}%` }} /></div>}
+                <div key={n.id} className="grid grid-cols-[1fr_auto] gap-x-3 py-3">
+                  <dt>{n.label}{food.fortified.includes(n.id) && <span title="Probably too high for food made in India"> *</span>}</dt>
+                  <dd className={amount === null ? 'text-cream/75 italic' : 'font-semibold'}>{formatAmount(amount, n.unit)}{percent !== null && <span className="font-normal text-cream/75"> ({percent}%)</span>}</dd>
+                  {percent !== null && <dd aria-hidden="true" className="col-span-2 mt-2 h-1.5 rounded-full bg-cream/15"><div className={`h-full rounded-full ${['sodium', 'saturated_fat'].includes(n.id) ? 'bg-cream' : 'bg-turmeric'}`} style={{ width: `${Math.min(percent, 100)}%` }} /></dd>}
                 </div>
               )
             })}

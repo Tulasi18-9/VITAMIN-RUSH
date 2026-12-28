@@ -73,10 +73,10 @@ export default function AssistantPage() {
         </div>
       )}
       {!messages.length && !waiting && <ul className="mt-8 flex flex-wrap gap-3">{ideas.map((q) => <li key={q}><button type="button" disabled={busy} onClick={() => ask(q)} className="min-h-12 rounded-full bg-leaf px-5 font-semibold text-forest hover:bg-saffron">{q}</button></li>)}</ul>}
-      <ul role="log" aria-label="Chat" className="mt-8 flex flex-col gap-4">
+      <div role="log" aria-label="Chat"><ul className="mt-8 flex flex-col gap-4">
         {messages.map((m) => <Message key={m.id} message={m} />)}
         {waiting && <><Message message={{ role: 'user', text: waiting, links: [] }} /><li className="glass self-start rounded-card p-5">Looking that up</li></>}
-      </ul>
+      </ul></div>
       <div ref={end} className="h-6 scroll-mb-24" />
       <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) ask(text.trim()) }} className="sticky bottom-0 mt-auto bg-forest pt-2 pb-3">
         {error && <p role="alert" className="mb-3 rounded-3xl border border-saffron/60 p-4 text-saffron">{error}</p>}

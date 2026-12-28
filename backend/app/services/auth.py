@@ -1,4 +1,4 @@
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -44,6 +44,19 @@ def user_from_token(db: Session, token: str | None) -> User | None:
         return None
     user = db.get(User, claims[0])
     return user if user and user.is_active and user.token_version == claims[1] else None
+
+
+def change_password(db: Session, user: User, new_password: str) -> None:
+    """Also raises the session version, so a stolen login stops working."""
+    user.password_hash = hash_password(new_password)
+    user.token_version += 1
+    db.commit()
+
+
+def delete_account(db: Session, user: User) -> None:
+    # The database removes the profile, reports, plans, chats and logs with the person.
+    db.execute(delete(User).where(User.id == user.id))
+    db.commit()
 
 
 def end_sessions(db: Session, user: User) -> None:

@@ -1,8 +1,8 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test } from 'vitest'
 import { modules } from '../utils/modules'
-import { asha, failure, fakeServer, open, slow } from './helpers'
+import { asha, emptyDay, failure, fakeServer, open, planKey, slow } from './helpers'
 
 const emptyProfile = { full_name: 'Asha Rao', email: asha.email, age: null, diet: null, activity_level: null, weekly_budget_inr: null, allergies: [], restrictions: [], goals: [], is_complete: false }
 
@@ -109,25 +109,46 @@ test('an offline server is explained on protected pages and can be retried', asy
   expect(await screen.findByRole('alert', {}, slow)).toHaveTextContent('Cannot reach the server')
   server['GET /auth/session'] = { user: asha }
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
-  expect(await screen.findByText('Everything is connected', {}, slow)).toBeInTheDocument()
+  expect(await screen.findByRole('region', { name: 'Streaks' }, slow)).toBeInTheDocument()
 })
 
-test('dashboard distinguishes a database problem from an offline server', async () => {
+test('the dashboard shows the plan for today and links every module', async () => {
   server['GET /auth/session'] = { user: asha }
-  server['GET /health/ready'] = [503, { status: 'unavailable', database: 'unreachable', schema_revision: null }]
+  server[planKey] = { plan: { foods: [{ id: 3, name: 'Upma' }], days: [{ date: emptyDay.date, meals: [{ slot: 'breakfast', items: [{ id: 1, food_id: 3 }] }, { slot: 'lunch', items: [] }] }] } }
   open('/dashboard')
-  expect(await screen.findByText('The database needs attention', {}, slow)).toBeInTheDocument()
-  server['GET /health/ready'] = new TypeError('down')
-  await userEvent.click(screen.getByRole('button', { name: 'Check connection again' }))
-  expect(await screen.findByText('The server is offline')).toBeInTheDocument()
+  const plan = await screen.findByRole('region', { name: 'On your plan today' }, slow)
+  expect(plan).toHaveTextContent('BreakfastUpma')
+  expect(plan).not.toHaveTextContent('Lunch')
+  for (const { name } of modules) expect(screen.getByRole('link', { name })).toBeInTheDocument()
 })
 
-test('unfinished modules are never links in the dashboard', async () => {
+test('a password is changed, and a wrong one is explained', async () => {
   server['GET /auth/session'] = { user: asha }
-  open('/dashboard')
-  await screen.findByText('Everything is connected', {}, slow)
-  expect(screen.getByRole('link', { name: 'Account and profile' })).toBeInTheDocument()
-  for (const { name, path } of modules) if (!path) expect(screen.queryByRole('link', { name })).toBeNull()
+  server['GET /profile/me'] = emptyProfile
+  server['PUT /auth/password'] = failure(403, 'That is not your current password.')
+  open('/profile')
+  await userEvent.type(await screen.findByLabelText('Current password', {}, slow), 'mango')
+  await userEvent.type(screen.getByLabelText('New password'), 'short{Enter}')
+  expect(await screen.findByText('Use at least 10 characters')).toBeInTheDocument()
+  await userEvent.type(screen.getByLabelText('New password'), '-no-longer{Enter}')
+  expect(await screen.findByText('That is not your current password.')).toBeInTheDocument()
+  server['PUT /auth/password'] = asha
+  await userEvent.click(screen.getByRole('button', { name: 'Change password' }))
+  expect(await screen.findByText(/Password changed/)).toBeInTheDocument()
+  expect(calls.at(-1).sent).toEqual({ current_password: 'mango', new_password: 'short-no-longer' })
+})
+
+test('an account is deleted only after the password', async () => {
+  server['GET /auth/session'] = { user: asha }
+  server['GET /profile/me'] = emptyProfile
+  server['POST /auth/delete'] = [204, null]
+  open('/profile')
+  await userEvent.click(await screen.findByRole('button', { name: 'Delete my account' }, slow))
+  await userEvent.click(screen.getByRole('button', { name: 'Delete everything' }))
+  expect(screen.getByText('Enter your password')).toBeInTheDocument()
+  expect(calls.some((c) => c.key === 'POST /auth/delete')).toBe(false)
+  await userEvent.type(screen.getByLabelText('Enter your password to confirm'), 'mango-lassi-42{Enter}')
+  await waitFor(() => expect(calls.at(-1)).toEqual({ key: 'POST /auth/delete', sent: { password: 'mango-lassi-42' } }))
 })
 
 test('nutrient explorer switches nutrient', async () => {

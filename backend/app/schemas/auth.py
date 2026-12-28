@@ -28,6 +28,15 @@ class LoginRequest(BaseModel):
     password: Annotated[SecretStr, Field(min_length=1, max_length=128)]
 
 
+class ChangePassword(BaseModel):
+    current_password: Annotated[SecretStr, Field(min_length=1, max_length=128)]
+    new_password: Annotated[SecretStr, Field(min_length=10, max_length=128)]
+
+
+class DeleteAccount(BaseModel):
+    password: Annotated[SecretStr, Field(min_length=1, max_length=128)]
+
+
 class UserRead(BaseModel):
     id: uuid.UUID
     email: str

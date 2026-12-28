@@ -50,6 +50,7 @@ export default function FoodsPage() {
       </div>
       {error ? <div className="mt-8"><LoadError message={error.message} onRetry={retry} /></div> : !data ? <Loader label="Loading foods" /> : (
         <section aria-label="Results" aria-busy={loading} className={`mt-8 transition-opacity ${loading ? 'opacity-60' : ''}`}>
+          <h2 className="sr-only">Results</h2>
           <p role="status">{data.total === 1 ? '1 food' : `${data.total} foods`}{data.corrected_to && ` for "${data.corrected_to}"`}</p>
           {data.items.length > 0
             ? <ul className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">{data.items.map((food) => <FoodCard key={food.id} food={food} sortNutrient={sortNutrient} />)}</ul>

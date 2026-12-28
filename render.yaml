@@ -1,0 +1,30 @@
+# Free hosting on https://render.com: one service runs the API and serves the website. The database is on Neon.
+services:
+  - type: web
+    name: vitamin-rush
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: pip install -r backend/requirements.txt && npm ci --include=dev --prefix frontend && npm run build
+    # The free plan has no separate step for migrations, so they run at each start. They do nothing when up to date.
+    startCommand: cd backend && alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: DATABASE_URL # Neon's direct connection string. Render asks for it once.
+        sync: false
+      - key: VITE_SOURCE_URL # The public GitHub address of this code, shown in the footer (needed by PyMuPDF's licence).
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENVIRONMENT
+        value: production
+      - key: CORS_ORIGINS # empty: only our own website may use the API
+        value: ""
+      - key: PYTHON_VERSION
+        value: 3.13.18
+      - key: NODE_VERSION
+        value: "24"
+      - key: MALLOC_ARENA_MAX # keeps memory low on a 512 MB server
+        value: "2"
