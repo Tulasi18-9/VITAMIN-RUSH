@@ -1,0 +1,14 @@
+# Optional alternative to the bundled local PostgreSQL. Not needed for "npm run dev".
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: vitamin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD to the password in DATABASE_URL}
+      POSTGRES_DB: vitamin_rush
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

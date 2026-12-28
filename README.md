@@ -1,0 +1,75 @@
+# Vitamin Rush
+
+**From Report to Plate.** A nutrition and wellness platform that connects report education, food discovery and meal planning.
+
+Vitamin Rush is for education only. It does not diagnose, prescribe or replace a qualified healthcare professional.
+
+Current progress: see [PROJECT_STATUS.md](PROJECT_STATUS.md).
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 22.12 or newer, plus either [uv](https://docs.astral.sh/uv/) (recommended, it fetches Python itself) or Python 3.13. PostgreSQL is included, so there is nothing else to install.
+
+```powershell
+npm run setup   # first time only
+npm run dev     # database, migrations, API and website
+```
+
+- Website: http://localhost:5173
+- API documentation: http://127.0.0.1:8000/docs
+
+Press `Ctrl+C` to stop. Local data stays in `.pgdata/`.
+
+## Test it
+
+The backend tests need the database, so keep `npm run dev` (or `npm run db`) running in another terminal. They use a separate `vitamin_rush_test` database.
+
+```powershell
+npm run test:backend
+npm run test:frontend
+npm run build
+```
+
+## Change the database
+
+After editing or adding a model (new models must be imported in `backend/app/models/__init__.py`):
+
+```powershell
+node scripts/run-python.mjs -m alembic revision --autogenerate -m "describe the change"
+npm run migrate
+```
+
+Read the generated file before applying it.
+
+## Settings
+
+`npm run setup` creates `.env` from `.env.example`. Never commit `.env`.
+
+| Name | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection. Paste a Neon connection string here to use Neon instead of the local database. |
+| `ENVIRONMENT` | `development`, `test` or `production` |
+| `CORS_ORIGINS` | Websites allowed to call the API, separated by commas |
+| `VITE_API_URL` | Optional, set when building the frontend if the API is on another domain. Must end in `/api/v1`. |
+
+## Layout
+
+```
+backend/app/api/v1     endpoints, one router per feature
+backend/app/services   business logic
+backend/app/models     database tables
+backend/app/schemas    request and response shapes
+backend/alembic        database migrations
+frontend/src/pages       one file per route
+frontend/src/components  reusable UI, grouped by feature
+frontend/src/services    API calls
+frontend/src/styles      design tokens (all brand colours)
+scripts                  setup and development commands
+```
+
+## Conventions
+
+- Endpoints live under `/api/v1`.
+- Every error is `{"error": {"code", "message", "details"}}`. The one exception is `/health/ready`, which returns its normal body with status 503.
+- Unfinished features are never shown as working. Give a module a `path` in `frontend/src/utils/modules.js` only when it works.
+- Missing nutrition data is shown as missing, never as zero.

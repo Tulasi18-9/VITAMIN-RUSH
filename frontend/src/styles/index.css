@@ -1,0 +1,34 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+@import 'tailwindcss';
+
+/* Turmeric & Curry Leaf: the only place brand colours are defined. */
+@theme {
+  --color-forest: #1e2614;
+  --color-turmeric: #f5b82e;
+  --color-leaf: #9cc36a;
+  --color-cream: #fbf6e6;
+  --color-curry: #4b6b2a;
+  --color-saffron: #ffe08a;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
+  --radius-card: 1.75rem;
+  --shadow-glow: 0 12px 48px -12px rgb(245 184 46 / 0.45);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+  body { @apply bg-forest font-sans text-cream antialiased; overflow-x: clip; }
+  h1, h2, h3 { @apply font-display font-semibold tracking-tight text-balance; }
+  a, button, summary { -webkit-tap-highlight-color: transparent; }
+  button, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+}
+
+@utility container-page { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+@utility glass { @apply border border-cream/15 bg-cream/8 backdrop-blur-xl; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

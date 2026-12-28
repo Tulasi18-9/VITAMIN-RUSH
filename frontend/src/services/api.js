@@ -1,0 +1,36 @@
+const BASE_URL = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '')
+
+export class ApiError extends Error {
+  constructor(message, { status = 0, code = 'network_error', details = [], body = null } = {}) {
+    super(message)
+    this.name = 'ApiError'
+    Object.assign(this, { status, code, details, body })
+  }
+}
+
+/** Calls the API and turns every failure into an ApiError with a readable message. */
+export async function request(path, { method = 'GET', body, signal } = {}) {
+  let response
+  try {
+    response = await fetch(`${BASE_URL}${path}`, {
+      method,
+      signal,
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+  } catch (error) {
+    if (error.name === 'AbortError') throw error
+    throw new ApiError('Cannot reach the server. Check that it is running and try again.')
+  }
+  const data = await response.json().catch(() => null)
+  if (!response.ok) {
+    throw new ApiError(data?.error?.message ?? 'The server could not complete the request.', {
+      status: response.status,
+      code: data?.error?.code ?? 'http_error',
+      details: data?.error?.details,
+      body: data,
+    })
+  }
+  if (response.status !== 204 && data === null) throw new ApiError('The server sent an unexpected response.', { status: response.status, code: 'bad_response' })
+  return data
+}

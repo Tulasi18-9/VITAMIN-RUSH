@@ -1,0 +1,18 @@
+{
+  "name": "vitamin-rush",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "db": "node scripts/dev.mjs --db-only",
+    "migrate": "node scripts/run-python.mjs -m alembic upgrade head",
+    "test:backend": "node scripts/run-python.mjs -m pytest",
+    "test:frontend": "npm --prefix frontend test",
+    "build": "npm --prefix frontend run build"
+  },
+  "devDependencies": {
+    "embedded-postgres": "17.12.0-beta.19"
+  }
+}
