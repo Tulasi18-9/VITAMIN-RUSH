@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 from app.core.biomarkers import BY_ID as TESTS_BY_ID
 from app.core.nutrients import BY_ID as NUTRIENTS_BY_ID
 from app.models import Biomarker, Report, User
-from app.services import report_upload
+from app.services import file_worker, report_upload
 from app.services.report_parser import UNITS, find_date, find_results, read_line
 from tests.test_auth import register
 
@@ -191,7 +191,7 @@ def test_uploads_are_limited(client):
 
 
 def test_reader_gets_no_secrets():
-    assert not {"DATABASE_URL", "JWT_SECRET"} & set(report_upload._ENV)
+    assert not {"DATABASE_URL", "JWT_SECRET"} & set(file_worker.ENV)
 
 
 def test_reports_are_private(new_client, db):

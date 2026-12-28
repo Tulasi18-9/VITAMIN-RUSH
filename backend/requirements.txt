@@ -11,3 +11,4 @@ httpx==0.29.0
 truststore==0.10.5
 pymupdf==1.28.2
 pillow==13.0.0
+ai-edge-litert==2.5.0

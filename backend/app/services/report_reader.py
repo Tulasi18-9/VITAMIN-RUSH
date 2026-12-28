@@ -1,4 +1,4 @@
-"""Turns an uploaded report into lines of text. Runs as its own short-lived process, see report_upload.py.
+"""Turns an uploaded report into lines of text. Runs as its own short-lived process, see file_worker.py.
 
 Reads the file from stdin and prints one line of JSON, so an unsafe or broken file can only stop this process.
 Nothing is written to disk. Usage: python -I report_reader.py <tessdata folder>

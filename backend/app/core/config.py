@@ -14,13 +14,16 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ROOT_DIR / ".env", extra="ignore")
 
     app_name: str = "Vitamin Rush API"
-    app_version: str = "0.4.0"
+    app_version: str = "0.5.0"
     api_prefix: str = "/api/v1"
     environment: Literal["development", "test", "production"] = "development"
     database_url: str
     cors_origins: str = "http://localhost:5173"
     jwt_secret: SecretStr = Field(min_length=32)
     session_days: int = Field(default=7, ge=1, le=30)
+    # Optional local AI that rewords assistant answers. Leave empty to use only the built-in rules.
+    ollama_url: str = ""
+    ollama_model: str = "llama3.2:3b"
 
     @field_validator("database_url")
     @classmethod

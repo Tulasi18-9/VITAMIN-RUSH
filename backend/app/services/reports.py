@@ -7,8 +7,9 @@ from sqlalchemy.orm import Session
 from app.core.biomarkers import BY_ID
 from app.models import Biomarker, Report, User
 from app.schemas.report import ReportRead, ReportSummary, ReportUpdate, ResultRead
+from app.services.file_worker import UploadError
 from app.services.report_parser import find_date, find_results
-from app.services.report_upload import UploadError, read_file
+from app.services.report_upload import read_file
 
 MAX_REPORTS = 100
 NOTES = [

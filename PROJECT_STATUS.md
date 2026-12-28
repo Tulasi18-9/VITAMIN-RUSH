@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-28. **Phases 1 to 4 are complete. Phase 5 has not started; wait for the owner to ask for it.**
+Last updated: 2026-12-28. **Phases 1 to 5 are complete. Phase 6 has not started; wait for the owner to ask for it.**
 
 ## Phases
 
@@ -10,8 +10,8 @@ Last updated: 2026-12-28. **Phases 1 to 4 are complete. Phase 5 has not started;
 | 2 | Registration, login, protected routes, profile and dietary preferences | Done |
 | 3 | Nutrition database, food explorer, comparison, recommendations, swap engine | Done |
 | 4 | Report upload, PDF and OCR extraction, biomarker education | Done |
-| 5 | Assistant, meal planner, grocery list, food scanner | Next |
-| 6 | Meal and water tracking, charts, analytics | Not started |
+| 5 | Assistant, meal planner, grocery list, food scanner | Done |
+| 6 | Meal and water tracking, charts, analytics | Next |
 | 7 | Polish, testing, free deployment | Not started |
 
 ## Decisions
@@ -29,7 +29,7 @@ Last updated: 2026-12-28. **Phases 1 to 4 are complete. Phase 5 has not started;
 
 - Do not use turmeric, leaf or saffron as text on cream: the contrast is too low.
 - Local PostgreSQL 17 comes from the `embedded-postgres` npm package, because Docker and PostgreSQL are not installed on the development machine. Production uses Neon through `DATABASE_URL`.
-- Tables are added in the phase that needs them. So far: `users`, `health_profiles`, `food_allergies`, `food_items`, `food_nutrients`, `reports`, `biomarkers`.
+- Tables are added in the phase that needs them. So far: `users`, `health_profiles`, `food_allergies`, `food_items`, `food_nutrients`, `reports`, `biomarkers`, `meal_plans`, `meal_plan_items`, `grocery_items`, `chat_sessions`, `chat_messages`. Still to come: `meal_logs`, `water_logs`, `habit_logs`.
 - **Login sessions:** JWT in an HttpOnly, SameSite=Lax cookie, 7 days. Safer than browser storage for health data. The website and API must share a site in production, so Phase 7 needs an `/api` rewrite on the frontend host.
 - Logging out raises `users.token_version`, which ends that person's sessions on every device.
 - `PUT /profile/me` replaces the whole profile. Unanswered questions are stored as NULL.
@@ -46,6 +46,12 @@ Last updated: 2026-12-28. **Phases 1 to 4 are complete. Phase 5 has not started;
 - Each file is read by a separate process with a 45 second limit and no access to secrets. PyMuPDF is not safe to use from several threads, and a damaged file must not stop the API.
 - **No result is explained until the person has checked the numbers.** Results are only compared with the printed range. When a line is unclear, the value or range is left empty and marked.
 - PyMuPDF is pinned to 1.28.2. Version 2 adds about 160 MB of packages we do not need. It also covers what `pdfplumber` and a separate Tesseract would do. Its AGPL licence means a public site must offer its source code.
+- **The assistant answers with plain rules and our own food data.** Ollama is optional and only rewords an answer. A reworded answer that adds a number or a risky word is thrown away and the original is shown.
+- Questions about medicine, supplement doses, diagnosis or emergencies get fixed replies that are never sent to a model.
+- **Meal plans are built from hand-written meal patterns** in `backend/app/core/meals.py`, filtered by diet, allergies, restrictions and budget. Portions are typical sizes, not a calorie target.
+- The grocery list gives a weight only for food bought as it is eaten. Cooked weights are not shopping weights.
+- **The scanner never decides alone.** It shows its guesses with a match score, and nutrition appears only after the person confirms. Photos are never saved. They are read by a separate process, like reports.
+- The scanner uses Google's AIY food model in `data/food_model`, run with LiteRT.
 
 ## Phase 1 delivered
 
@@ -76,12 +82,24 @@ Last updated: 2026-12-28. **Phases 1 to 4 are complete. Phase 5 has not started;
 - PDF, JPG and PNG up to 10 MB, 20 pages or 6 scanned pages. 25 tests are recognised.
 - Upload, check, results and history pages, with delete. Results below the range link to foods with that nutrient when that makes sense.
 
+## Phase 5 delivered
+
+- `POST /meals/generate`, `GET /meals/weekly`, `POST /meals/replace`, `PUT /meals/items/{id}`, `POST /grocery`, `PATCH` and `DELETE /grocery/{id}`, `POST /assistant/chat`, `GET /assistant/sessions`, `GET` and `DELETE /assistant/sessions/{id}`, `POST /scanner/analyze`. All need login.
+- Migration `0005`: meal plan, grocery and chat tables.
+- Seven-day planner with four meals a day, swapping of a whole meal or one food, daily totals and a grocery list with ticks and own items.
+- Assistant with saved chats that can be deleted, and links to the foods it mentions.
+- Food scanner with confirmation, portion size and search by name when the guess is wrong.
+
 ## Known limitations
 
 - Report reading has only been tested with made-up reports. Real lab layouts vary, so some results may be missed. People can add those by hand.
 - Only English reports. Each result must be on one line with its name. Blurry, sideways or strongly tilted photos may fail. HEIC photos are not supported.
 - A range with bands or separate ranges for men and women is left empty for the person to fill in.
 - Numeric report dates are read day first.
+- The scanner ranked 8 of 12 known dishes first in a small test with real photos. It does not know roti, naan, dosa or plain banana. It cannot measure portions or see hidden ingredients.
+- The assistant understands common English food questions, not free conversation. Ollama rewording has only been tested with a simulated server.
+- Meal plans do not adjust portions to a person's energy needs.
+- Chats are kept until the person deletes them.
 - There is no chart of results over time yet.
 - Ragi, poha and soya chunks are missing because no reliable free data was found.
 - USDA values and recipes are American. Local varieties and home cooking differ.
@@ -94,4 +112,4 @@ Last updated: 2026-12-28. **Phases 1 to 4 are complete. Phase 5 has not started;
 - `docker-compose.yml` and a Neon connection have not been tested.
 - The `embedded-postgres` package is labelled beta by its author. It is only used for local development.
 - Recharts is added in the phase that uses it.
-- Ollama is not installed. It is optional in Phase 5.
+- Ollama is not installed on the development machine. The assistant works without it.

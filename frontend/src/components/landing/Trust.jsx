@@ -18,7 +18,7 @@ export default function Trust() {
       <div className="container-page grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:items-center">
         <div>
           <h2 className="text-4xl sm:text-5xl">Helpful AI with firm limits</h2>
-          <p className="mt-4 text-lg">These are the rules every AI feature is built to follow. If no AI model is available, simple rules and the food database take over.</p>
+          <p className="mt-4 text-lg">These are the rules every smart feature follows. The assistant answers from plain rules and the food database, so it works without any AI model.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <List title="It will" items={does} icon={Check} className="bg-leaf text-forest" />

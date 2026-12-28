@@ -13,15 +13,18 @@ if not _url.database.endswith("_test"):
     _url = _url.set(database=f"{_url.database}_test")
 os.environ["DATABASE_URL"] = _url.render_as_string(hide_password=False)
 os.environ["ENVIRONMENT"] = "test"
+os.environ["OLLAMA_URL"] = ""  # tests never talk to a real model
 get_settings.cache_clear()
 
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app.api.v1.assistant import chat_limiter  # noqa: E402
 from app.api.v1.auth import login_limiter  # noqa: E402
 from app.api.v1.foods import all_lookups, user_lookups  # noqa: E402
 from app.api.v1.reports import upload_limiter  # noqa: E402
+from app.api.v1.scanner import scan_limiter  # noqa: E402
 from app.database import SessionLocal, engine, get_db  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.seed import seed_foods  # noqa: E402
@@ -55,7 +58,7 @@ def db():
 @pytest.fixture
 def new_client(db):
     """Makes separate browsers that share the test's database session."""
-    for limiter in (login_limiter, all_lookups, user_lookups, upload_limiter):
+    for limiter in (login_limiter, all_lookups, user_lookups, upload_limiter, chat_limiter, scan_limiter):
         limiter._attempts.clear()
     app = create_app()
 

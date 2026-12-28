@@ -62,6 +62,14 @@ The tests it knows are listed in `backend/app/core/biomarkers.py`. Never add ref
 
 PyMuPDF is free under the AGPL licence. If you host the app publicly, its source code must be available to the people who use it. A public GitHub repository linked from the website is the usual way.
 
+## Food scanner
+
+Photos are read on the server with Google's AIY food model (Apache 2.0), stored in `data/food_model` with its licence. There is nothing to install. Its labels are matched to our foods in `backend/app/services/scanner.py`. Photos are never saved.
+
+## Assistant and Ollama
+
+The assistant works without any AI model. If you want friendlier wording, install [Ollama](https://ollama.com) (free, runs on your computer), run `ollama pull llama3.2:3b`, then set `OLLAMA_URL=http://127.0.0.1:11434` in `.env` and restart. If Ollama is off or changes the facts, the normal answer is shown.
+
 ## Settings
 
 `npm run setup` creates `.env` from `.env.example`. Never commit `.env`.
@@ -73,6 +81,7 @@ PyMuPDF is free under the AGPL licence. If you host the app publicly, its source
 | `DATABASE_URL` | PostgreSQL connection. Paste a Neon connection string here to use Neon instead of the local database. |
 | `ENVIRONMENT` | `development`, `test` or `production`. Production cookies need HTTPS. |
 | `CORS_ORIGINS` | Websites allowed to call the API, separated by commas |
+| `OLLAMA_URL`, `OLLAMA_MODEL` | Optional, see above. Empty means Ollama is not used. |
 | `VITE_API_URL` | Optional, set when building the frontend if the API is on another domain. Must end in `/api/v1`. |
 
 ## Layout
@@ -87,7 +96,7 @@ frontend/src/pages       one file per route
 frontend/src/components  reusable UI, grouped by feature
 frontend/src/services    API calls
 frontend/src/styles      design tokens (all brand colours)
-data                     food list, nutrition values and the OCR language file
+data                     food list, nutrition values, OCR language file and food photo model
 scripts                  setup, development and food data commands
 ```
 

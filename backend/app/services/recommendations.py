@@ -31,7 +31,7 @@ COST_NOTE = "Cost levels are our rough guess for India, not live prices."
 SWAP_NOTE = "Swaps have similar amounts of the nutrients shown. They are not equal in every way and are not medical advice."
 
 
-def _budget_limit(profile: HealthProfile | None) -> int:
+def budget_limit(profile: HealthProfile | None) -> int:
     """Highest cost level to suggest. These cut-offs are app rules, not price data."""
     budget = profile.weekly_budget_inr if profile else None
     return 3 if budget is None or budget >= 2500 else 2 if budget >= 1000 else 1
@@ -60,7 +60,7 @@ def _highlights(food: FoodItem, first: tuple[str, ...] = ()) -> list[Highlight]:
 def recommend(foods: list[FoodItem], profile: HealthProfile) -> RecommendationResult:
     if profile.diet is None:
         return RecommendationResult(needs_diet=True, groups=[], notes=[])
-    limit = _budget_limit(profile)
+    limit = budget_limit(profile)
     safe = [f for f in foods if find_conflict(f, profile) is None]
     pool = [f for f in safe if f.category not in NOT_SUGGESTED and (f.cost_level or 3) <= limit]
     groups = []

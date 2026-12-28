@@ -19,7 +19,7 @@ def make_user(email="asha@example.com"):
 def test_health(client):
     response = client.get("/api/v1/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "version": "0.4.0"}
+    assert response.json() == {"status": "ok", "version": "0.5.0"}
 
 
 def test_ready_reports_database_and_revision(client):

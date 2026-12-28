@@ -11,16 +11,19 @@ import MarketingLayout from './layouts/MarketingLayout'
 import LandingPage from './pages/LandingPage'
 import NotFoundPage from './pages/NotFoundPage'
 
+const AssistantPage = lazy(() => import('./pages/AssistantPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const ComparePage = lazy(() => import('./pages/ComparePage'))
 const FoodDetailPage = lazy(() => import('./pages/FoodDetailPage'))
 const FoodsPage = lazy(() => import('./pages/FoodsPage'))
 const ForYouPage = lazy(() => import('./pages/ForYouPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
+const PlannerPage = lazy(() => import('./pages/PlannerPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const RegisterPage = lazy(() => import('./pages/RegisterPage'))
 const ReportPage = lazy(() => import('./pages/ReportPage'))
 const ReportsPage = lazy(() => import('./pages/ReportsPage'))
+const ScannerPage = lazy(() => import('./pages/ScannerPage'))
 const SwapPage = lazy(() => import('./pages/SwapPage'))
 
 export default function App() {
@@ -44,6 +47,9 @@ export default function App() {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/reports" element={<ReportsPage />} />
               <Route path="/reports/:id" element={<ReportPage />} />
+              <Route path="/planner" element={<PlannerPage />} />
+              <Route path="/assistant" element={<AssistantPage />} />
+              <Route path="/scanner" element={<ScannerPage />} />
               <Route path="/foods" element={<FoodsPage />} />
               <Route path="/foods/:id" element={<FoodDetailPage />} />
               <Route path="/compare" element={<ComparePage />} />
