@@ -130,7 +130,7 @@ Last updated: 2026-12-28. **All seven phases are done and the app is online at h
 
 - Report reading has been tested with made-up reports and one real report photo. Real lab layouts vary, so some results may be missed. People can add those by hand.
 - Only English reports. Each result must be on one line with its name. Blurry, sideways or strongly tilted photos may fail. HEIC photos are not supported.
-- A range with bands or separate ranges for men and women is left empty for the person to fill in.
+- When a report prints several bands on the result line, the one it names as normal is used. Bands with unclear names, and separate ranges for men and women, are left empty for the person to fill in.
 - Numeric report dates are read day first.
 - The scanner ranked 8 of 12 known dishes first in a small test with real photos. It does not know roti, naan, dosa or plain banana. It cannot measure portions or see hidden ingredients.
 - The assistant understands common English food questions, not free conversation. Ollama rewording has only been tested with a simulated server.

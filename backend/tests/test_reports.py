@@ -69,9 +69,18 @@ def answers(body, **changes):
     ("Triglycerides 1,250 mg/dL <150", ("triglycerides", 1250, "mg/dL", None, 150, False)),
     ("* Ferritin 22 ng/mL 13-150", ("ferritin", 22, "ng/mL", 13, 150, False)),
     ("• 1. Zinc 80 µg/dL 60-120", ("zinc", 80, "µg/dL", 60, 120, False)),
-    ("* Glycated Haemoglobin (HBA1C ) 5.1 % Non-diabetic: <= 5.6 %", ("hba1c", 5.1, "%", None, None, True)),
+    ("* Glycated Haemoglobin (HBA1C ) 5.1 % Non-diabetic: <= 5.6 %", ("hba1c", 5.1, "%", None, 5.6, False)),
+    # The band the lab names as normal is used. With several bands the person is asked to look.
+    ("Vitamin D 14.6 ng/mL Deficient <20 Sufficient 30-100", ("vitamin_d", 14.6, "ng/mL", 30, 100, True)),
+    ("Vitamin D 14.6 ng/mL Deficiency: <20 Insufficiency: 20-30 Sufficiency: 30-100 Toxicity: >100", ("vitamin_d", 14.6, "ng/mL", 30, 100, True)),
+    ("HbA1c 6.1 % Normal: <5.7 Prediabetes: 5.7-6.4 Diabetes: >=6.5", ("hba1c", 6.1, "%", None, 5.7, True)),
+    ("Total Cholesterol 212 mg/dL <200 Desirable", ("total_cholesterol", 212, "mg/dL", None, 200, False)),
+    ("Total Cholesterol 212 mg/dL Desirable: <200", ("total_cholesterol", 212, "mg/dL", None, 200, False)),
+    # Names after their ranges, or a name that is not exactly normal, stay empty.
+    ("Vitamin D 14.6 ng/mL <20 Deficient 30-100 Sufficient >100 Toxic", ("vitamin_d", 14.6, "ng/mL", None, None, True)),
+    ("LDL Cholesterol 120 mg/dL Near optimal 100-129", ("ldl", 120, "mg/dL", None, None, True)),
+    ("HbA1c 6.8 % Diabetic: >=6.5", ("hba1c", 6.8, "%", None, None, True)),
     # Anything doubtful becomes a gap for the person to fill.
-    ("Vitamin D 14.6 ng/mL Deficient <20 Sufficient 30-100", ("vitamin_d", 14.6, "ng/mL", None, None, True)),
     ("Haemoglobin 13 g/dL M: 13-17 F: 12-15", ("haemoglobin", 13, "g/dL", None, None, True)),
     ("Haemoglobin 13 g/dL Male 13-17", ("haemoglobin", 13, "g/dL", None, None, True)),
     ("Vitamin D <3.0 ng/mL 30-100", ("vitamin_d", None, "ng/mL", 30, 100, True)),

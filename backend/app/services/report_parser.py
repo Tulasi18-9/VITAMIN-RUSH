@@ -38,6 +38,8 @@ _range = re.compile(
 _banded = re.compile(
     r"defici|insuff|suffic|toxic|desir|border|optim|\bmales?\b|female|\bmen\b|women|\b[mf]\s*:|child|infant|pregnan|risk|diabet|year|yrs|high|low", re.I
 )
+# The name labs give to the healthy band when they print several.
+_normal = re.compile(r"[\s:;,=()/-]*(?:non[\s-]*diabetic|normal|desirable|sufficient|sufficiency|optimal|adequate)(?:\s+(?:range|level))?[\s:;,=()/-]*", re.I)
 _date = re.compile(r"\b(\d{1,2}[/.-]\d{1,2}[/.-]\d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}[\s/-]+[a-z]{3,9}[\s,/-]+\d{4})\b", re.I)
 _date_labels = [re.compile(p, re.I) for p in (r"collect|sample|drawn", r"receiv|regist", r"report")]
 
@@ -61,18 +63,31 @@ def _number(text: str) -> float:
     return float(text.replace(",", ""))
 
 
+def _normal_band(text: str, found: list[re.Match]) -> re.Match | None:
+    """The one range the lab itself names as normal, such as "Non-diabetic: <= 5.6", or None."""
+    if len(found) == 1:
+        return found[0] if _normal.fullmatch(_range.sub(" ", text)) else None
+    if not found or text[found[-1].end():].strip(" .,;)"):  # names may come after their ranges, so we cannot tell which is which
+        return None
+    starts = [0, *(m.end() for m in found)]
+    named = [m for start, m in zip(starts, found, strict=False) if _normal.fullmatch(text[start:m.start()])]
+    return named[0] if len(named) == 1 else None
+
+
 def _read_range(text: str) -> tuple[float | None, float | None, bool]:
     """Returns low, high and whether something was printed that we could not use safely."""
     text = _unit.sub(" ", text)
     found = list(_range.finditer(text))
-    if len(found) != 1 or _banded.search(text):
+    normal = _normal_band(text, found)
+    if normal is None and (len(found) != 1 or _banded.search(text)):
         return None, None, bool(re.search(r"\d", text))
-    match = found[0]
+    match = normal or found[0]
     low = next((_number(match[g]) for g in ("low", "min") if match[g]), None)
     high = next((_number(match[g]) for g in ("high", "max") if match[g]), None)
     if low is not None and high is not None and low >= high:
         return None, None, True
-    return low, high, bool(re.search(r"\d", _range.sub(" ", text)))
+    # With several bands the person is asked to look at the one we chose.
+    return low, high, len(found) > 1 or bool(re.search(r"\d", _range.sub(" ", text)))
 
 
 def read_line(line: str) -> Found | None:
