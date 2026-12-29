@@ -16,6 +16,10 @@ class Focus(NamedTuple):
     tips: tuple[str, ...]
     source: tuple[str, str]  # name and address
 
+    @property
+    def aim(self) -> str:
+        return self.title.replace("Foods with ", "more ").removeprefix("Eating for ")
+
 
 _NHS = "https://www.nhs.uk/conditions/vitamins-and-minerals/"
 FOCUSES = (
@@ -69,3 +73,5 @@ SMALL_CARBS, CARBS_PER_FIBRE = 15, 10
 SKIPPED = {"Vada", "Pakora", "Samosa", "Puri", "Tea with milk", "Idli", "Dosa, plain", "Masala dosa", "Upma", "Naan"}
 # While blood fats are high, a portion may have at most this much saturated fat: 10% of the general daily value.
 MAX_SATURATED_FAT = 2
+# A whole week needs everyday foods too, so meal plans allow a little more. This keeps roti made with some oil.
+MAX_SATURATED_FAT_IN_PLAN = 3

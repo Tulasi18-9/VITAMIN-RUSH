@@ -7,6 +7,7 @@ from app.api.deps import CurrentUser, DbSession
 from app.models import FoodItem, GroceryItem, MealPlan, MealPlanItem, User
 from app.schemas.meal import AddFood, ChangeFood, GenerateRequest, GroceryAdd, GroceryTick, PlanRead, ReplaceRequest, WeekRead, WeekStart
 from app.services import meals as service
+from app.services.reports import get_report
 
 router = APIRouter(tags=["meals"])
 RowId = Annotated[int, Path(ge=1, le=2_147_483_647)]
@@ -30,8 +31,11 @@ def _owned_row(db: DbSession, user: User, model: type, row_id: int) -> tuple[Mea
 
 @router.post("/meals/generate", summary="Make a 7-day plan, replacing any plan for that week")
 def generate(db: DbSession, user: CurrentUser, data: GenerateRequest) -> PlanRead:
+    report = get_report(db, user, data.report_id) if data.report_id else None
+    if data.report_id and report is None:
+        raise HTTPException(404, "We could not find that report.")
     try:
-        return service.generate(db, user, data.week_start)
+        return service.generate(db, user, data.week_start, report=report)
     except service.MealError as error:
         raise HTTPException(error.status, str(error)) from None
 

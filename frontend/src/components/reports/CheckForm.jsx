@@ -92,8 +92,9 @@ export default function CheckForm({ report, tests, onSaved, onCancel }) {
         </div>
       )}
       {error && <p role="alert" className="rounded-3xl border border-saffron/60 p-5 text-saffron">{error}</p>}
-      <div className="flex flex-wrap gap-3 pt-2">
-        <Button type="submit" disabled={busy} className="disabled:opacity-60">{busy ? 'Saving' : 'The numbers match my report'}</Button>
+      <p className="pt-2 text-lg">Do all the numbers match your report? Next you will see what they mean and what to eat.</p>
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" disabled={busy} className="disabled:opacity-60">{busy ? 'Saving' : 'Save and show my foods'}</Button>
         {onCancel && <Button variant="outline" onClick={onCancel}>Cancel</Button>}
       </div>
     </form>

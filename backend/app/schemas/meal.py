@@ -1,5 +1,5 @@
 import uuid
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
@@ -29,6 +29,8 @@ class StrictModel(BaseModel):
 
 class GenerateRequest(StrictModel):
     week_start: WeekStart
+    # A checked report the plan should follow
+    report_id: uuid.UUID | None = None
 
 
 class ReplaceRequest(StrictModel):
@@ -93,9 +95,18 @@ class GroceryRead(BaseModel):
     bought: bool
 
 
+class PlanReport(BaseModel):
+    id: uuid.UUID
+    created_at: datetime
+    collected_on: date | None
+    aims: list[str]
+
+
 class PlanRead(BaseModel):
     id: uuid.UUID
     week_start: date
+    # The report this plan follows, or null
+    report: PlanReport | None
     days: list[PlanDay]
     foods: list[FoodSummary]
     grocery: list[GroceryRead]

@@ -6,6 +6,7 @@ import LoadError from '../common/LoadError'
 import Loader from '../common/Loader'
 import FoodImage from '../food/FoodImage'
 import AddToPlan from './AddToPlan'
+import PlanFromReport from './PlanFromReport'
 
 function Group({ group, needsDiet }) {
   const title = `eat-${group.id}`
@@ -40,6 +41,7 @@ export default function WhatToEat({ reportId }) {
         <>
           {data.held.map((text) => <p key={text} className="mt-5 max-w-3xl rounded-card border border-saffron/60 p-6 text-saffron">{text}</p>)}
           {data.needs_diet && data.groups.length > 0 && <div className="mt-5 max-w-xl rounded-card bg-cream p-8 text-forest"><h3 className="text-2xl">Tell us your diet to see foods</h3><p className="mt-2">We do not suggest foods until we know what you eat and avoid.</p><Button to="/profile" variant="dark" className="mt-5">Complete profile</Button></div>}
+          {data.can_plan && <PlanFromReport reportId={reportId} />}
           {data.groups.map((group) => <Group key={group.id} group={group} needsDiet={data.needs_diet} />)}
           {data.groups.length === 0 && data.held.length === 0 && data.no_ideas.length === 0 && <p className="mt-3 max-w-3xl text-lg text-cream/80">{data.no_range.length > 0 ? 'We have no food ideas yet, because nothing is outside a range we know.' : 'Nothing is outside the printed range, so this report does not call for a change.'} You can still see <Link to="/for-you" className="font-semibold underline underline-offset-4">foods for your goals</Link>.</p>}
           {data.no_ideas.length > 0 && <p className="mt-6 max-w-3xl">Ask your doctor about {data.no_ideas.join(', ')}. The result is outside the printed range, but food ideas from us would not be a safe guide.</p>}

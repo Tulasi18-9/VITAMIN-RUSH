@@ -11,13 +11,16 @@ from sqlalchemy.orm import Session
 
 from app.core.meals import BOUGHT_AS_EATEN, CATEGORY_SECTIONS, OTHER, PATTERNS, SECTIONS, SHOPPING, SLOTS, STAPLES
 from app.core.needs import Guide, daily_guide
-from app.models import FoodItem, GroceryItem, HealthProfile, MealPlan, MealPlanItem, User
-from app.schemas.meal import DayTotal, GroceryRead, Meal, PlanDay, PlanItem, PlanRead
+from app.core.report_foods import SKIPPED, Focus
+from app.models import FoodItem, GroceryItem, HealthProfile, MealPlan, MealPlanItem, Report, User
+from app.schemas.meal import DayTotal, GroceryRead, Meal, PlanDay, PlanItem, PlanRead, PlanReport
 from app.services.foods import curated_foods, percent_daily_value, to_summary
-from app.services.recommendations import COST_NOTE, GOALS, budget_limit
+from app.services.recommendations import COST_NOTE, GOALS, GOOD_SOURCE, budget_limit
+from app.services.report_foods import PLAN_CHECKS, read_needs
 from app.services.suitability import caution_notes, find_conflict
 
 TOTALS = ("energy", "protein", "fibre", "iron", "calcium")
+AIM_WEIGHT = 2  # what a report asks for, compared with all of the person's goals together
 MOST_FOODS = 8  # in one meal
 TRIES = 40  # meals drawn for each slot before keeping the best one
 # The largest portion of each food when a day is fitted to the daily guide. The second list is for days that are still short.
@@ -30,6 +33,11 @@ NOTES = [
     "This is a food idea, not a medical diet. If you have a health condition, check with a doctor or dietitian first.",
 ]
 
+REPORT_NOTES = [
+    "Meals follow your report where our foods allow it. When nothing in a meal fits your results, foods from your usual plan are used.",
+    "This is not a treatment. Ask your doctor before changing what you eat if you are pregnant, take medicine for diabetes or to thin your blood, or have a kidney problem.",
+]
+
 
 class MealError(Exception):
     def __init__(self, message: str, status: int = 409) -> None:
@@ -38,32 +46,46 @@ class MealError(Exception):
 
 
 class MealPicker:
-    def __init__(self, foods: list[FoodItem], profile: HealthProfile, rng: random.Random | None = None) -> None:
+    def __init__(self, foods: list[FoodItem], profile: HealthProfile, rng: random.Random | None = None, focuses: list[Focus] = ()) -> None:
         self.rng = rng or random.Random()
         limit = budget_limit(profile)
         self.allowed = {f.name: f for f in foods if (f.cost_level or 3) <= limit and find_conflict(f, profile) is None}
         goals = [g for g in profile.goals if g in GOALS] or ["balanced_meals"]
         self.nutrients = list(dict.fromkeys(n for g in goals for n in GOALS[g][1]))
+        self.aims = list(dict.fromkeys(f.nutrient for f in focuses))  # what the report asks for
+        self.pools = self._pools([PLAN_CHECKS[f.id] for f in focuses if f.id in PLAN_CHECKS])
         self.used: Counter[str] = Counter()
 
+    def _pools(self, checks: list) -> dict[str, dict[str, FoodItem]]:
+        """Foods for each slot. They pass every check, or as many as still leave something to build the meal on."""
+        plain = {name: f for name, f in self.allowed.items() if name not in SKIPPED}
+        choices = [{n: f for n, f in plain.items() if all(check(f) for check in some)} for some in (checks, *([c] for c in checks))] if checks else []
+        return {
+            slot: next((c for c in choices if any(name in c for p in patterns for name in p[0])), self.allowed)
+            for slot, patterns in PATTERNS.items()
+        }
+
     def _draw(self, slot: str) -> tuple[FoodItem, ...] | None:
-        patterns = [p for p in PATTERNS[slot] if any(name in self.allowed for name in p[0])]
+        allowed = self.pools[slot]
+        patterns = [p for p in PATTERNS[slot] if any(name in allowed for name in p[0])]
         if not patterns:
             return None
         meal: list[FoodItem] = []
         # The first pattern of a slot with only two is the everyday one, so it comes up more often.
         pattern = self.rng.choices(patterns, [3 if len(PATTERNS[slot]) == 2 and p is PATTERNS[slot][0] else 1 for p in patterns])[0]
         for part in pattern:
-            options = [self.allowed[name] for name in part if name in self.allowed and self.allowed[name] not in meal]
+            options = [allowed[name] for name in part if name in allowed and allowed[name] not in meal]
             if options:
                 meal.append(self.rng.choice(options))
         return tuple(meal)
 
     def _score(self, meal: tuple[FoodItem, ...], same_day: set[str]) -> float:
-        gained = [min(sum(percent_daily_value(f, n) or 0 for f in meal), 60) / 60 for n in self.nutrients]
+        def gained(nutrients: list[str]) -> float:
+            return sum(min(sum(percent_daily_value(f, n) or 0 for f in meal), 60) / 60 for n in nutrients) / max(len(nutrients), 1)
+
         repeats = sum(self.used[f.name] * (0.08 if f.name in STAPLES else 0.35) for f in meal)
         again_today = sum(f.name in same_day and f.name not in STAPLES for f in meal)
-        return sum(gained) / len(gained) - repeats - again_today + self.rng.random() * 0.15
+        return gained(self.nutrients) + AIM_WEIGHT * gained(self.aims) - repeats - again_today + self.rng.random() * 0.15
 
     def pick(self, slot: str, same_day: set[str] = frozenset(), avoid: set[str] = frozenset()) -> tuple[FoodItem, ...]:
         """Best of many random meals, or an empty meal when nothing suits the person."""
@@ -75,10 +97,13 @@ class MealPicker:
         return best
 
 
-def make_picker(db: Session, profile: HealthProfile, rng: random.Random | None = None) -> MealPicker:
+def make_picker(db: Session, profile: HealthProfile, rng: random.Random | None = None, report: Report | None = None) -> MealPicker:
     if profile.diet is None:
         raise MealError("Add your diet to your profile first, so we only plan food you eat.")
-    return MealPicker(curated_foods(db), profile, rng)
+    needs = read_needs(report) if report else None
+    if needs and needs.stopped:
+        raise MealError(needs.held[0])
+    return MealPicker(curated_foods(db), profile, rng, needs.active if needs else [])
 
 
 def find_plan(db: Session, user: User, *, week_start: date | None = None, plan_id: uuid.UUID | None = None, lock: bool = False) -> MealPlan | None:
@@ -146,8 +171,12 @@ def fit_portions(items: list[MealPlanItem], guide: Guide | None, already: float 
         total += change if up else -change
 
 
-def generate(db: Session, user: User, week_start: date, rng: random.Random | None = None) -> PlanRead:
-    picker = make_picker(db, user.profile, rng)
+def generate(db: Session, user: User, week_start: date, rng: random.Random | None = None, report: Report | None = None) -> PlanRead:
+    if report and not report.checked:
+        raise MealError("Check the numbers on the report first.")
+    picker = make_picker(db, user.profile, rng, report)
+    if report and not read_needs(report).active:
+        raise MealError("Nothing on this report changes which foods we suggest. Make a plan without it.")
     guide, _ = daily_guide(user.profile)
     items = []
     for day in range(7):
@@ -166,7 +195,7 @@ def generate(db: Session, user: User, week_start: date, rng: random.Random | Non
     if plan is None:
         plan = MealPlan(user_id=user.id, week_start=week_start, items=[], grocery=[])
         db.add(plan)
-    plan.items = items
+    plan.items, plan.report = items, report
     for row in plan.grocery:
         row.bought = False  # a new plan means a new shopping trip
     sync_grocery(plan)
@@ -175,7 +204,7 @@ def generate(db: Session, user: User, week_start: date, rng: random.Random | Non
 
 
 def replace_meal(db: Session, user: User, plan: MealPlan, day: int, slot: str, rng: random.Random | None = None) -> PlanRead:
-    picker = make_picker(db, user.profile, rng)
+    picker = make_picker(db, user.profile, rng, plan.report)
     old = [i for i in plan.items if i.day == day and i.slot == slot]
     others = [i for i in plan.items if i not in old]
     picker.used.update(i.food.name for i in others)
@@ -231,6 +260,15 @@ def nutrient_total(nutrient: str, items: list) -> DayTotal:
     )
 
 
+def _aims(plan: MealPlan) -> list[str]:
+    """What the plan does for its report. A nutrient counts only when some planned food is a good source of it."""
+    foods = {i.food_id: i.food for i in plan.items}.values()
+    return [
+        f.aim for f in read_needs(plan.report).active
+        if f.side == "above" or any((percent_daily_value(food, f.nutrient) or 0) >= GOOD_SOURCE for food in foods)
+    ]
+
+
 def to_read(plan: MealPlan, profile: HealthProfile) -> PlanRead:
     grouped = defaultdict(list)
     for item in plan.items:
@@ -242,9 +280,13 @@ def to_read(plan: MealPlan, profile: HealthProfile) -> PlanRead:
         days.append(PlanDay(day=day, date=plan.week_start + timedelta(days=day), meals=meals, totals=[nutrient_total(n, eaten) for n in TOTALS]))
     order = {name: i for i, name in enumerate(SECTIONS)}
     grocery = sorted(plan.grocery, key=lambda r: (order.get(r.section, 99), r.name))
+    report = plan.report and PlanReport(
+        id=plan.report.id, created_at=plan.report.created_at, collected_on=plan.report.collected_on,
+        aims=_aims(plan),
+    )
     return PlanRead(
-        id=plan.id, week_start=plan.week_start, days=days,
+        id=plan.id, week_start=plan.week_start, report=report, days=days,
         foods=[to_summary(f, profile) for f in {i.food_id: i.food for i in plan.items}.values()],
         grocery=[GroceryRead(**{f: getattr(r, f) for f in GroceryRead.model_fields}) for r in grocery],
-        notes=[SIZED_NOTE if daily_guide(profile)[0] else TYPICAL_NOTE] + NOTES + [COST_NOTE] + caution_notes(profile),
+        notes=(REPORT_NOTES if report else []) + [SIZED_NOTE if daily_guide(profile)[0] else TYPICAL_NOTE] + NOTES + [COST_NOTE] + caution_notes(profile),
     )

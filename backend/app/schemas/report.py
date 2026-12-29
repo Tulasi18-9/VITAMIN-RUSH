@@ -130,6 +130,8 @@ class ReportFoods(BaseModel):
 
     # The diet is needed before any food is suggested. The tips are shown either way.
     needs_diet: bool
+    # Whether a meal plan can be made to follow this report.
+    can_plan: bool
     groups: list[FoodGroup]
     # Why ideas were held back, for example when more iron could be harmful.
     held: list[str]

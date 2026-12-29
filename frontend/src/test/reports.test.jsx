@@ -2,8 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { chartScale, describeChange, sharedRange } from '../utils/reports'
-import { addDays, today } from '../utils/week'
-import { asha, failure, fakeServer, open, slow } from './helpers'
+import { addDays, today, weekStart } from '../utils/week'
+import { asha, failure, fakeServer, open, planKey, slow } from './helpers'
 
 const blank = { status: null, summary: null, about: null }
 const iron = { test: 'iron', label: 'Iron', value: 45, unit: 'µg/dL', ref_low: 50, ref_high: 170, source_line: 'Iron 45 ug/dl 50-170', unclear: false, ...blank }
@@ -13,7 +13,7 @@ const checked = { ...report, checked: true, notes: ['This is education, not a di
 const tests = [{ id: 'iron', label: 'Iron', units: ['µg/dL', 'µmol/L'] }, { id: 'vitamin_d', label: 'Vitamin D (25-OH)', units: ['ng/mL', 'nmol/L'] }, { id: 'zinc', label: 'Zinc', units: ['µg/dL'] }]
 const pdf = new File(['%PDF-'], 'my report.pdf', { type: 'application/pdf' })
 
-const none = { needs_diet: false, groups: [], held: [], no_ideas: [], no_range: [], notes: [] }
+const none = { needs_diet: false, can_plan: false, groups: [], held: [], no_ideas: [], no_range: [], notes: [] }
 const spinach = { id: 7, name: 'Spinach, cooked', category: 'greens', image_url: null }
 const ironFoods = { ...none, notes: ['These are general food ideas, not a treatment.'], groups: [{ id: 'iron', title: 'Foods with iron', nutrient: 'iron', because: ['Iron is below the printed range'], tips: ['Add lemon.'], source: { name: 'NHS', url: 'https://www.nhs.uk/' }, items: [{ food: spinach, reason: '1 katori has 3.6 mg of iron.', highlights: [], alternatives: [] }] }] }
 
@@ -38,7 +38,7 @@ test('a report is uploaded, checked, explained and deleted', async () => {
 
   expect(screen.getByText('That is 12 March 2026')).toBeInTheDocument()
   // The unreadable value has to be filled in by the person.
-  const save = screen.getByRole('button', { name: 'The numbers match my report' })
+  const save = screen.getByRole('button', { name: 'Save and show my foods' })
   await userEvent.click(save)
   const row = screen.getByRole('group', { name: 'Vitamin D (25-OH)' })
   expect(within(row).getByText('Enter the number from your report')).toBeInTheDocument()
@@ -84,6 +84,29 @@ test('a suggested food can be added to the meal plan', async () => {
   expect(addDays(sent.week_start, sent.day)).toBe(addDays(today(), 2))
 })
 
+test('a week of meals is planned from the report, after asking', async () => {
+  const day = (i) => ({ day: i, date: addDays(weekStart(), i), meals: [], totals: [] })
+  const plan = { id: 'p1', week_start: weekStart(), report: { id: 'r1', created_at: report.created_at, collected_on: '2026-03-12', aims: ['more iron'] }, days: [0, 1, 2, 3, 4, 5, 6].map(day), foods: [], grocery: [], notes: [] }
+  server['GET /reports/r1'] = checked
+  server['GET /reports/r1/foods'] = { ...ironFoods, can_plan: true }
+  server['GET /profile/me'] = { diet: 'vegan' }
+  server[planKey] = { plan }
+  server['POST /meals/generate'] = plan
+  open('/reports/r1')
+  await userEvent.click(await screen.findByRole('button', { name: 'Make my meal plan from this report' }, slow))
+  const replace = await screen.findByRole('button', { name: 'Yes, replace them' })
+  expect(called('POST /meals/generate')).toHaveLength(0)
+  await userEvent.click(replace)
+  expect(await screen.findByRole('link', { name: 'your report (12 March 2026)' }, slow)).toHaveAttribute('href', '/reports/r1')
+  expect(screen.getByText(/for more iron/)).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Make a new plan' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Yes, and keep following my report' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Make a new plan' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Yes, without the report' }))
+  const week = { week_start: weekStart() }
+  await waitFor(() => expect(called('POST /meals/generate').map((c) => c.sent)).toEqual([{ ...week, report_id: 'r1' }, { ...week, report_id: 'r1' }, week]))
+})
+
 test('food ideas say when they are held back, missing or need a diet', async () => {
   server['GET /reports/r1'] = checked
   server['GET /reports/r1/foods'] = { ...ironFoods, needs_diet: true, held: ['Potassium is above.'], no_ideas: ['Sodium'], no_range: ['HbA1c'], groups: [{ ...ironFoods.groups[0], items: [] }] }
@@ -111,7 +134,7 @@ test('a range must run from low to high', async () => {
   const end = await screen.findByLabelText('Range ends at', {}, slow)
   await userEvent.clear(end)
   await userEvent.type(end, '40')
-  await userEvent.click(screen.getByRole('button', { name: 'The numbers match my report' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Save and show my foods' }))
   expect(screen.getByText('This must be higher than the start')).toBeInTheDocument()
   expect(called('PUT /reports/r1')).toHaveLength(0)
 })

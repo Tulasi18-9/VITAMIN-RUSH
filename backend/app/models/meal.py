@@ -7,6 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 from app.models.base import TimestampMixin
 from app.models.food import FoodItem
+from app.models.report import Report
 
 
 class MealPlan(TimestampMixin, Base):
@@ -18,7 +19,10 @@ class MealPlan(TimestampMixin, Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     week_start: Mapped[date]
+    # Set when the plan was made to follow a report. Deleting the report keeps the plan.
+    report_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("reports.id", ondelete="SET NULL"), index=True)
 
+    report: Mapped[Report | None] = relationship()
     items: Mapped[list["MealPlanItem"]] = relationship(cascade="all, delete-orphan", lazy="selectin", order_by="MealPlanItem.id")
     grocery: Mapped[list["GroceryItem"]] = relationship(cascade="all, delete-orphan", lazy="selectin", order_by="GroceryItem.id")
 

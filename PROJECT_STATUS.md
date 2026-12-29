@@ -125,6 +125,7 @@ Last updated: 2026-12-28. **All seven phases are done and the app is online at h
 - Daily guide on the profile, planner and tracking pages, and meal plans with portions sized to it.
 - `GET /reports/progress` and a progress chart on the reports page. It uses only checked results with a sample date, keeps units apart, spaces dates by real time, and never calls a change good or bad.
 - `GET /reports/{id}/foods` and a "What to eat after this report" section on checked reports. `POST /meals/items` adds a suggested food to a saved plan.
+- Migration `0008`: a meal plan can follow a report. `POST /meals/generate` takes an optional `report_id`, and "Different meal" keeps following it.
 
 ## Known limitations
 
@@ -140,7 +141,7 @@ Last updated: 2026-12-28. **All seven phases are done and the app is online at h
 - Chats are kept until the person deletes them.
 - Tracking only covers foods in our list and packaged foods found by barcode. Home recipes cannot be entered as one dish.
 - Water inside food and other drinks is not added to the water total.
-- The meal planner does not read lab reports by itself. People add suggested foods to a plan one at a time, and portions of the other foods are not changed.
+- A meal plan follows a report only when it is made from that report. Everyday foods are allowed a little more saturated fat than the suggestions, and a meal falls back to usual foods when nothing fits the results. Foods the person picks are not checked against the report.
 - Food ideas after a report use the profile of the account owner, even when the report belongs to someone else.
 - Ragi, poha and soya chunks are missing because no reliable free data was found.
 - USDA values and recipes are American. Local varieties and home cooking differ.
