@@ -18,6 +18,7 @@ from app.services.recommendations import COST_NOTE, GOALS, budget_limit
 from app.services.suitability import caution_notes, find_conflict
 
 TOTALS = ("energy", "protein", "fibre", "iron", "calcium")
+MOST_FOODS = 8  # in one meal
 TRIES = 40  # meals drawn for each slot before keeping the best one
 # The largest portion of each food when a day is fitted to the daily guide. The second list is for days that are still short.
 SIZED = {"grains": 2, "dishes": 2, "legumes": 2}
@@ -193,6 +194,20 @@ def replace_meal(db: Session, user: User, plan: MealPlan, day: int, slot: str, r
 
 def change_food(db: Session, user: User, plan: MealPlan, item: MealPlanItem, food: FoodItem) -> PlanRead:
     item.food, item.food_id, item.grams = food, food.id, food.serving_grams
+    sync_grocery(plan)
+    db.commit()
+    return to_read(plan, user.profile)
+
+
+def add_food(db: Session, user: User, plan: MealPlan, day: int, slot: str, food: FoodItem) -> PlanRead:
+    meal = [i for i in plan.items if i.day == day and i.slot == slot]
+    if reason := find_conflict(food, user.profile):
+        raise MealError(f"{food.name} does not fit your profile: {reason[0].lower()}{reason[1:]}.")
+    if any(i.food_id == food.id for i in meal):
+        raise MealError(f"{food.name} is already in that meal.")
+    if len(meal) >= MOST_FOODS:
+        raise MealError(f"That meal already has {MOST_FOODS} foods. Choose another one.")
+    plan.items.extend(_items(day, slot, (food,)))
     sync_grocery(plan)
     db.commit()
     return to_read(plan, user.profile)

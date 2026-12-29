@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 
 from app.core.biomarkers import BY_ID as TESTS_BY_ID
 from app.core.nutrients import BY_ID as NUTRIENTS_BY_ID
+from app.core.report_foods import FOCUSES, HOLDS, STOPS
 from app.models import Biomarker, Report, User
 from app.services import file_worker, report_upload
 from app.services.report_parser import UNITS, find_date, find_results, read_line
@@ -112,7 +113,9 @@ def test_dates():
 def test_catalogue_is_consistent():
     for test in TESTS_BY_ID.values():
         assert set(test.units) <= set(UNITS), test.id
-        assert test.nutrient is None or test.nutrient in NUTRIENTS_BY_ID
+    for focus in FOCUSES:
+        assert set(focus.tests) <= set(TESTS_BY_ID) and focus.nutrient in NUTRIENTS_BY_ID, focus.id
+    assert set(HOLDS) <= {f.id for f in FOCUSES} and {t for tests in HOLDS.values() for t in tests} | set(STOPS) <= set(TESTS_BY_ID)
 
 
 def test_pdf_is_read_checked_and_explained(client, db):
@@ -137,7 +140,6 @@ def test_pdf_is_read_checked_and_explained(client, db):
     assert {t: r["status"] for t, r in results.items()} == {
         "haemoglobin": "below", "vitamin_d": "within", "vitamin_b12": "within", "total_cholesterol": "above", "zinc": "no_range"
     }
-    assert results["haemoglobin"]["food_nutrient"] == "iron" and results["vitamin_b12"]["food_nutrient"] is None
     assert results["zinc"]["source_line"] is None and "Vitamin D (25-OH)" in results["vitamin_d"]["source_line"]
     assert client.get(f"{URL}/{body['id']}").json() == saved.json()
     assert client.get(URL).json()[0] | {"created_at": 0} == {

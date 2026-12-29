@@ -41,6 +41,13 @@ class ChangeFood(StrictModel):
     food_id: RowId
 
 
+class AddFood(StrictModel):
+    week_start: WeekStart
+    day: Day
+    slot: Slot
+    food_id: RowId
+
+
 class GroceryAdd(StrictModel):
     plan_id: uuid.UUID
     name: Annotated[CleanText, Field(min_length=1, max_length=80)]

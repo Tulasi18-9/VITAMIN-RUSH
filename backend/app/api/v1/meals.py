@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Path, Query
 
 from app.api.deps import CurrentUser, DbSession
 from app.models import FoodItem, GroceryItem, MealPlan, MealPlanItem, User
-from app.schemas.meal import ChangeFood, GenerateRequest, GroceryAdd, GroceryTick, PlanRead, ReplaceRequest, WeekRead, WeekStart
+from app.schemas.meal import AddFood, ChangeFood, GenerateRequest, GroceryAdd, GroceryTick, PlanRead, ReplaceRequest, WeekRead, WeekStart
 from app.services import meals as service
 
 router = APIRouter(tags=["meals"])
@@ -46,6 +46,20 @@ def weekly(db: DbSession, user: CurrentUser, week_start: Annotated[WeekStart, Qu
 def replace(db: DbSession, user: CurrentUser, data: ReplaceRequest) -> PlanRead:
     try:
         return service.replace_meal(db, user, _plan(db, user, data.plan_id), data.day, data.slot)
+    except service.MealError as error:
+        raise HTTPException(error.status, str(error)) from None
+
+
+@router.post("/meals/items", status_code=201, summary="Add a food to a meal in a saved plan")
+def add_food(db: DbSession, user: CurrentUser, data: AddFood) -> PlanRead:
+    plan = service.find_plan(db, user, week_start=data.week_start, lock=True)
+    if plan is None:
+        raise HTTPException(404, "You have no meal plan for that week yet. Make one first, then add this food.")
+    food = db.get(FoodItem, data.food_id)
+    if food is None:
+        raise HTTPException(404, "We could not find that food.")
+    try:
+        return service.add_food(db, user, plan, data.day, data.slot, food)
     except service.MealError as error:
         raise HTTPException(error.status, str(error)) from None
 

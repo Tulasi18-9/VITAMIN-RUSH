@@ -2,21 +2,26 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { chartScale, describeChange, sharedRange } from '../utils/reports'
+import { addDays, today } from '../utils/week'
 import { asha, failure, fakeServer, open, slow } from './helpers'
 
-const blank = { status: null, summary: null, about: null, food_nutrient: null }
+const blank = { status: null, summary: null, about: null }
 const iron = { test: 'iron', label: 'Iron', value: 45, unit: 'µg/dL', ref_low: 50, ref_high: 170, source_line: 'Iron 45 ug/dl 50-170', unclear: false, ...blank }
 const vitaminD = { test: 'vitamin_d', label: 'Vitamin D (25-OH)', value: null, unit: 'ng/mL', ref_low: null, ref_high: null, source_line: 'Vitamin D 1l.2 ng/mL', unclear: true, ...blank }
 const report = { id: 'r1', created_at: '2026-12-28T10:00:00Z', collected_on: '2026-03-12', checked: false, read_by: 'ocr', results: [iron, vitaminD], notes: [] }
-const checked = { ...report, checked: true, notes: ['This is education, not a diagnosis.'], results: [{ ...iron, status: 'below', summary: 'Below the range printed on your report.', about: 'About iron.', food_nutrient: 'iron' }] }
+const checked = { ...report, checked: true, notes: ['This is education, not a diagnosis.'], results: [{ ...iron, status: 'below', summary: 'Below the range printed on your report.', about: 'About iron.' }] }
 const tests = [{ id: 'iron', label: 'Iron', units: ['µg/dL', 'µmol/L'] }, { id: 'vitamin_d', label: 'Vitamin D (25-OH)', units: ['ng/mL', 'nmol/L'] }, { id: 'zinc', label: 'Zinc', units: ['µg/dL'] }]
 const pdf = new File(['%PDF-'], 'my report.pdf', { type: 'application/pdf' })
+
+const none = { needs_diet: false, groups: [], held: [], no_ideas: [], no_range: [], notes: [] }
+const spinach = { id: 7, name: 'Spinach, cooked', category: 'greens', image_url: null }
+const ironFoods = { ...none, notes: ['These are general food ideas, not a treatment.'], groups: [{ id: 'iron', title: 'Foods with iron', nutrient: 'iron', because: ['Iron is below the printed range'], tips: ['Add lemon.'], source: { name: 'NHS', url: 'https://www.nhs.uk/' }, items: [{ food: spinach, reason: '1 katori has 3.6 mg of iron.', highlights: [], alternatives: [] }] }] }
 
 let server
 let calls
 beforeEach(() => {
   vi.stubGlobal('scrollTo', () => {});
-  ({ server, calls } = fakeServer({ 'GET /auth/session': { user: asha }, 'GET /reports': [], 'GET /reports/progress': { series: [], unchecked: 0, undated: 0 }, 'GET /reports/tests': tests, 'GET /reports/r1': report }))
+  ({ server, calls } = fakeServer({ 'GET /auth/session': { user: asha }, 'GET /reports': [], 'GET /reports/progress': { series: [], unchecked: 0, undated: 0 }, 'GET /reports/tests': tests, 'GET /reports/r1': report, 'GET /reports/r1/foods': ironFoods }))
 })
 const called = (key) => calls.filter((c) => c.key === key)
 
@@ -49,13 +54,44 @@ test('a report is uploaded, checked, explained and deleted', async () => {
     { test: 'vitamin_d', value: 11.2, unit: 'ng/mL', ref_low: null, ref_high: null },
     { test: 'zinc', value: 80, unit: null, ref_low: null, ref_high: null },
   ] })
-  expect(screen.getByRole('link', { name: 'See foods with iron' })).toHaveAttribute('href', '/foods?nutrient=iron&suits_me=true')
+  expect(await screen.findByRole('link', { name: 'See more foods with iron' })).toHaveAttribute('href', '/foods?nutrient=iron&suits_me=true')
   expect(screen.getByText('This is education, not a diagnosis.')).toBeInTheDocument()
 
   await userEvent.click(screen.getByRole('button', { name: 'Delete report' }))
   expect(called('DELETE /reports/r1')).toHaveLength(0)
   await userEvent.click(screen.getByRole('button', { name: 'Yes, delete it' }))
   expect(await screen.findByRole('heading', { name: 'Your reports' }, slow)).toBeInTheDocument()
+})
+
+test('a suggested food can be added to the meal plan', async () => {
+  server['GET /reports/r1'] = checked
+  let hasPlan = false
+  server['POST /meals/items'] = () => (hasPlan ? [201, {}] : failure(404, 'You have no meal plan for that week yet.'))
+  open('/reports/r1')
+  const eat = within(await screen.findByRole('region', { name: 'What to eat after this report' }, slow))
+  expect(await eat.findByText('Because Iron is below the printed range.')).toBeInTheDocument()
+  await userEvent.click(eat.getByRole('button', { name: 'Add to meal plan: Spinach, cooked' }))
+  await userEvent.selectOptions(eat.getByLabelText('Day'), addDays(today(), 2))
+  await userEvent.selectOptions(eat.getByLabelText('Meal'), 'dinner')
+  await userEvent.click(eat.getByRole('button', { name: 'Add one portion' }))
+  expect(await eat.findByRole('alert')).toHaveTextContent('no meal plan')
+  expect(eat.getByRole('link', { name: 'Open the planner' })).toHaveAttribute('href', '/planner')
+  hasPlan = true
+  await userEvent.click(eat.getByRole('button', { name: 'Add one portion' }))
+  expect(await eat.findByText(/Added to dinner on/)).toBeInTheDocument()
+  const { sent } = called('POST /meals/items')[1]
+  expect(sent).toMatchObject({ slot: 'dinner', food_id: 7 })
+  expect(addDays(sent.week_start, sent.day)).toBe(addDays(today(), 2))
+})
+
+test('food ideas say when they are held back, missing or need a diet', async () => {
+  server['GET /reports/r1'] = checked
+  server['GET /reports/r1/foods'] = { ...ironFoods, needs_diet: true, held: ['Potassium is above.'], no_ideas: ['Sodium'], no_range: ['HbA1c'], groups: [{ ...ironFoods.groups[0], items: [] }] }
+  open('/reports/r1')
+  expect(await screen.findByText('Potassium is above.', {}, slow)).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Complete profile' })).toBeInTheDocument()
+  expect(screen.getByText(/Ask your doctor about Sodium/)).toBeInTheDocument()
+  expect(screen.getByText(/No range was found for HbA1c/)).toBeInTheDocument()
 })
 
 test('wrong files are refused and server messages are shown', async () => {

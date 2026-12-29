@@ -12,28 +12,27 @@ class LabTest(NamedTuple):
     names: str  # regular expression for the names labs print
     units: tuple[str, ...]
     about: str
-    nutrient: str | None = None  # food nutrient worth exploring when the value is under the printed range
 
 
 _CHOLESTEROL = r"(?:[\s-]*(?:cholesterol|chol\.?|c))?"
 TESTS = (
     LabTest("vitamin_d", "Vitamin D (25-OH)",
             r"(?:vitamin|vit\.?)[\s-]*d3?|25[\s-]*(?:oh|hydroxy)[\s-]*(?:vitamin|vit\.?)[\s-]*d3?|25[\s-]*hydroxycholecalciferol",
-            ("ng/mL", "nmol/L"), "Vitamin D helps the body absorb calcium. Sunlight on skin is a main source, and few foods contain much.", "vitamin_d"),
+            ("ng/mL", "nmol/L"), "Vitamin D helps the body absorb calcium. Sunlight on skin is a main source, and few foods contain much."),
     LabTest("vitamin_b12", "Vitamin B12", r"(?:vitamin|vit\.?)[\s-]*b[\s-]*12|cyanocobalamin|cobalamin", ("pg/mL", "pmol/L", "ng/L"),
-            "Vitamin B12 helps keep nerve and blood cells healthy. It is found naturally in milk, eggs, fish and meat.", "vitamin_b12"),
+            "Vitamin B12 helps keep nerve and blood cells healthy. It is found naturally in milk, eggs, fish and meat."),
     LabTest("folate", "Folate (B9)", r"folate|folic[\s-]*acid|(?:vitamin|vit\.?)[\s-]*b[\s-]*9", ("ng/mL", "nmol/L", "µg/L"),
-            "Folate helps the body make new cells. Dals, beans and leafy greens contain it.", "folate"),
+            "Folate helps the body make new cells. Dals, beans and leafy greens contain it."),
     LabTest("ferritin", "Ferritin", r"ferritin", ("ng/mL", "µg/L"),
-            "Ferritin is a protein that stores iron. It can also rise for reasons other than iron, such as an infection.", "iron"),
+            "Ferritin is a protein that stores iron. It can also rise for reasons other than iron, such as an infection."),
     LabTest("iron", "Iron", r"iron", ("µg/dL", "µmol/L"),
-            "This is the iron moving through the blood. It changes through the day and after meals.", "iron"),
+            "This is the iron moving through the blood. It changes through the day and after meals."),
     LabTest("tibc", "Iron binding capacity (TIBC)", r"(?:total[\s-]*)?iron[\s-]*binding[\s-]*capacity|tibc", ("µg/dL", "µmol/L"),
             "TIBC shows how much iron the blood could carry. It is read together with iron and ferritin."),
     LabTest("transferrin_saturation", "Transferrin saturation", r"(?:%\s*)?transferrin[\s-]*saturation|iron[\s-]*saturation", ("%",),
             "This is the share of iron-carrying protein that is in use. It is read together with other iron tests."),
     LabTest("haemoglobin", "Haemoglobin", r"ha?emoglobin|hgb|hb", ("g/dL", "g/L"),
-            "Haemoglobin carries oxygen in red blood cells. Iron, B12 and folate all help make it, and many other things affect it.", "iron"),
+            "Haemoglobin carries oxygen in red blood cells. Iron, B12 and folate all help make it, and many other things affect it."),
     LabTest("haematocrit", "Haematocrit (PCV)", r"ha?ematocrit|packed[\s-]*cell[\s-]*volume|pcv|hct", ("%",),
             "Haematocrit is the share of blood made up of red blood cells."),
     LabTest("mcv", "Red cell size (MCV)", r"mcv|mean[\s-]*(?:corpuscular|cell)[\s-]*volume", ("fL",),
@@ -41,10 +40,10 @@ TESTS = (
     LabTest("calcium", "Calcium", r"(?:total[\s-]*)?calcium", ("mg/dL", "mmol/L"),
             "Calcium supports bones, muscles and nerves. The body controls the blood level closely, so it does not show how much calcium you eat."),
     LabTest("magnesium", "Magnesium", r"magnesium", ("mg/dL", "mmol/L", "mEq/L"),
-            "Magnesium helps muscles and nerves work. Nuts, seeds, whole grains and greens contain it.", "magnesium"),
+            "Magnesium helps muscles and nerves work. Nuts, seeds, whole grains and greens contain it."),
     LabTest("phosphorus", "Phosphorus", r"(?:inorganic[\s-]*)?phosph(?:orus|ate)", ("mg/dL", "mmol/L"),
             "Phosphorus works with calcium in bones and teeth."),
-    LabTest("zinc", "Zinc", r"zinc", ("µg/dL", "µmol/L"), "Zinc supports immunity and healing. Dals, seeds, nuts and dairy contain it.", "zinc"),
+    LabTest("zinc", "Zinc", r"zinc", ("µg/dL", "µmol/L"), "Zinc supports immunity and healing. Dals, seeds, nuts and dairy contain it."),
     LabTest("sodium", "Sodium", r"sodium", ("mmol/L", "mEq/L"), "Sodium helps balance fluid in the body. The blood level does not show how much salt you eat."),
     LabTest("potassium", "Potassium", r"potassium", ("mmol/L", "mEq/L"),
             "Potassium helps the heart, muscles and nerves work. Ask a doctor before changing your diet because of this result."),

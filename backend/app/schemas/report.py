@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.core.biomarkers import BY_ID, TESTS
+from app.schemas.food import Recommendation
 
 TestId = Literal[tuple(t.id for t in TESTS)]
 Amount = Annotated[float, Field(ge=0, le=1_000_000, allow_inf_nan=False)]
@@ -72,7 +73,6 @@ class ResultRead(BaseModel):
     status: Status | None = None
     summary: str | None = None
     about: str | None = None
-    food_nutrient: str | None = None
 
 
 class ReportSummary(BaseModel):
@@ -107,6 +107,36 @@ class ProgressRead(BaseModel):
     # reports left out, because the numbers are not checked or there is no sample date
     unchecked: int
     undated: int
+
+
+class Source(BaseModel):
+    name: str
+    url: str
+
+
+class FoodGroup(BaseModel):
+    id: str
+    title: str
+    # set when the food explorer can list more foods with it
+    nutrient: str | None
+    because: list[str]
+    tips: list[str]
+    source: Source
+    items: list[Recommendation]
+
+
+class ReportFoods(BaseModel):
+    """Food ideas for the results outside their printed range."""
+
+    # The diet is needed before any food is suggested. The tips are shown either way.
+    needs_diet: bool
+    groups: list[FoodGroup]
+    # Why ideas were held back, for example when more iron could be harmful.
+    held: list[str]
+    # Outside the range, but food ideas would not be right or useful.
+    no_ideas: list[str]
+    no_range: list[str]
+    notes: list[str]
 
 
 class ReportRead(BaseModel):

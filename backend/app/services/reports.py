@@ -48,7 +48,6 @@ def to_read(report: Report) -> ReportRead:
             result.status = compare(row)
             result.summary = SUMMARIES[result.status]
             result.about = test.about
-            result.food_nutrient = test.nutrient if result.status == "below" else None
         results.append(result)
     return ReportRead(
         id=report.id, created_at=report.created_at, collected_on=report.collected_on, checked=report.checked,

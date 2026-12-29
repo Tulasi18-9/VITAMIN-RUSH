@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { formatRange, statuses } from '../../utils/reports'
 
 /** Marks the value on a line whose middle half is the printed range. Only drawn when both ends were printed. */
@@ -22,7 +21,6 @@ export default function ResultCard({ result }) {
       {result.ref_low !== null && result.ref_high !== null && <RangeBar value={result.value} low={result.ref_low} high={result.ref_high} />}
       <p className="mt-5">{result.summary}</p>
       <p className="mt-3 text-cream/80">{result.about}</p>
-      {result.food_nutrient && <p className="mt-auto pt-5"><Link to={`/foods?nutrient=${result.food_nutrient}&suits_me=true`} className="font-semibold underline underline-offset-4">See foods with {result.food_nutrient.replace('_', ' ').replace(/ [bd]/, (s) => s.toUpperCase())}</Link></p>}
     </li>
   )
 }

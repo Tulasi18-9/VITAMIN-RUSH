@@ -4,6 +4,7 @@ import { toQuery } from './foods'
 export const getWeek = (weekStart, signal) => request(`/meals/weekly${toQuery({ week_start: weekStart })}`, { signal })
 export const generateWeek = (weekStart) => request('/meals/generate', { method: 'POST', body: { week_start: weekStart } })
 export const replaceMeal = (planId, day, slot) => request('/meals/replace', { method: 'POST', body: { plan_id: planId, day, slot } })
+export const addFood = (body) => request('/meals/items', { method: 'POST', body })
 export const changeFood = (itemId, foodId) => request(`/meals/items/${itemId}`, { method: 'PUT', body: { food_id: foodId } })
 export const addGrocery = (planId, name) => request('/grocery', { method: 'POST', body: { plan_id: planId, name } })
 export const tickGrocery = (id, bought) => request(`/grocery/${id}`, { method: 'PATCH', body: { bought } })

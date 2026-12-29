@@ -57,38 +57,49 @@ def _highlights(food: FoodItem, first: tuple[str, ...] = ()) -> list[Highlight]:
     ]
 
 
+def suitable_foods(foods: list[FoodItem], profile: HealthProfile) -> tuple[list[FoodItem], list[FoodItem]]:
+    """Foods that fit the person, and those among them worth suggesting within the budget."""
+    limit = budget_limit(profile)
+    safe = [f for f in foods if find_conflict(f, profile) is None]
+    return safe, [f for f in safe if f.category not in NOT_SUGGESTED and (f.cost_level or 3) <= limit]
+
+
+def pick_foods(
+    candidates: list[FoodItem], safe: list[FoodItem], profile: HealthProfile, nutrients: tuple[str, ...], most: int = 2
+) -> list[Recommendation]:
+    """The best sources of the nutrients, at most `most` from each category. Alternatives come from `safe`."""
+    items, per_category = [], Counter()
+    for food in sorted(candidates, key=lambda f: (-_score(f, nutrients), f.name)):
+        best = max(nutrients, key=lambda n: percent_daily_value(food, n) or 0)
+        percent = percent_daily_value(food, best) or 0
+        if percent < GOOD_SOURCE or _score(food, nutrients) <= 0 or per_category[food.category] >= most:
+            continue
+        per_category[food.category] += 1
+        nutrient = BY_ID[best]
+        amount = food.per_100g[best] * food.serving_grams / 100
+        swaps = find_swaps(food, safe, profile, focus=best).swaps[:2]
+        items.append(Recommendation(
+            food=to_summary(food, profile),
+            reason=f"{food.serving_label} (about {food.serving_grams:.0f} g) has {_amount(amount)} {nutrient.unit} of "
+            f"{nutrient.label[0].lower()}{nutrient.label[1:]}, {percent:.0f}% of the general daily value.",
+            highlights=_highlights(food, nutrients),
+            alternatives=[FoodSuggestion(id=s.food.id, name=s.food.name, matched=s.food.name) for s in swaps],
+        ))
+        if len(items) == PER_GROUP:
+            break
+    return items
+
+
 def recommend(foods: list[FoodItem], profile: HealthProfile) -> RecommendationResult:
     if profile.diet is None:
         return RecommendationResult(needs_diet=True, groups=[], notes=[])
-    limit = budget_limit(profile)
-    safe = [f for f in foods if find_conflict(f, profile) is None]
-    pool = [f for f in safe if f.category not in NOT_SUGGESTED and (f.cost_level or 3) <= limit]
+    safe, pool = suitable_foods(foods, profile)
     groups = []
     for goal in [g for g in profile.goals if g in GOALS] or ["balanced_meals"]:
         title, nutrients, tip = GOALS[goal]
-        candidates = [f for f in pool if goal != "more_vegetables" or f.category in ("vegetables", "greens")]
-        ranked = sorted(candidates, key=lambda f: (-_score(f, nutrients), f.name))
-        items, per_category = [], Counter()
-        for food in ranked:
-            best = max(nutrients, key=lambda n: percent_daily_value(food, n) or 0)
-            percent = percent_daily_value(food, best) or 0
-            most = 3 if goal == "more_vegetables" else 2
-            if percent < GOOD_SOURCE or _score(food, nutrients) <= 0 or per_category[food.category] >= most:
-                continue
-            per_category[food.category] += 1
-            nutrient = BY_ID[best]
-            amount = food.per_100g[best] * food.serving_grams / 100
-            swaps = find_swaps(food, safe, profile, focus=best).swaps[:2]
-            items.append(Recommendation(
-                food=to_summary(food, profile),
-                reason=f"{food.serving_label} (about {food.serving_grams:.0f} g) has {_amount(amount)} {nutrient.unit} of "
-                f"{nutrient.label[0].lower()}{nutrient.label[1:]}, {percent:.0f}% of the general daily value.",
-                highlights=_highlights(food, nutrients),
-                alternatives=[FoodSuggestion(id=s.food.id, name=s.food.name, matched=s.food.name) for s in swaps],
-            ))
-            if len(items) == PER_GROUP:
-                break
-        groups.append(RecommendationGroup(goal=goal, title=title, tip=tip, items=items))
+        vegetables = goal == "more_vegetables"
+        candidates = [f for f in pool if not vegetables or f.category in ("vegetables", "greens")]
+        groups.append(RecommendationGroup(goal=goal, title=title, tip=tip, items=pick_foods(candidates, safe, profile, nutrients, 3 if vegetables else 2)))
     notes = caution_notes(profile) + [COST_NOTE]
     if "drink_more_water" in profile.goals:
         notes.append("Your water goal will be covered by water tracking in Phase 6.")

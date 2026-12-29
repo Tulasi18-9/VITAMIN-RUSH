@@ -7,6 +7,7 @@ import Loader from '../components/common/Loader'
 import CheckForm from '../components/reports/CheckForm'
 import DeleteReport from '../components/reports/DeleteReport'
 import ResultCard from '../components/reports/ResultCard'
+import WhatToEat from '../components/reports/WhatToEat'
 import useRequest from '../hooks/useRequest'
 import { getLabTests, getReport } from '../services/reports'
 import { reportDate } from '../utils/reports'
@@ -24,6 +25,7 @@ function Report({ loaded, tests }) {
       {editing ? <CheckForm report={report} tests={tests} onSaved={saved} onCancel={report.checked ? () => setEditing(false) : undefined} /> : (
         <>
           <ul className="mt-8 grid gap-4 md:grid-cols-2">{report.results.map((r) => <ResultCard key={r.test} result={r} />)}</ul>
+          <WhatToEat reportId={report.id} />
           <ul className="mt-8 max-w-3xl space-y-2 rounded-card bg-curry p-7">{report.notes.map((n) => <li key={n}>{n}</li>)}</ul>
         </>
       )}

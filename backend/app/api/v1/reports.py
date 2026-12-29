@@ -7,9 +7,11 @@ from app.api.deps import CurrentUser, DbSession, read_upload
 from app.core.biomarkers import TESTS
 from app.core.rate_limit import AttemptLimiter
 from app.models import Report
-from app.schemas.report import ProgressRead, ReportRead, ReportSummary, ReportUpdate, TestInfo
+from app.schemas.report import ProgressRead, ReportFoods, ReportRead, ReportSummary, ReportUpdate, TestInfo
 from app.services import reports as service
 from app.services.file_worker import UploadError
+from app.services.foods import curated_foods
+from app.services.report_foods import food_ideas
 from app.services.report_upload import MAX_BYTES
 
 router = APIRouter(prefix="/reports", tags=["reports"])
@@ -62,6 +64,13 @@ def progress(db: DbSession, user: CurrentUser) -> ProgressRead:
 @router.get("/{report_id}")
 def read_report(report: OwnedReport) -> ReportRead:
     return service.to_read(report)
+
+
+@router.get("/{report_id}/foods", summary="What to eat after this report")
+def report_foods(db: DbSession, user: CurrentUser, report: OwnedReport) -> ReportFoods:
+    if not report.checked:
+        raise HTTPException(409, "Check the numbers first, then we can suggest foods.")
+    return food_ideas(report, curated_foods(db), user.profile)
 
 
 @router.put("/{report_id}", summary="Save the numbers after checking them")

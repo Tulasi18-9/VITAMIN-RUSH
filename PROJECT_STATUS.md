@@ -48,6 +48,7 @@ Last updated: 2026-12-28. **All seven phases are done and the app is online at h
 - Uploads are sent as the raw file, not as a form, because form uploads can spill onto the disk.
 - Each file is read by a separate process with a 45 second limit and no access to secrets. PyMuPDF is not safe to use from several threads, and a damaged file must not stop the API.
 - **No result is explained until the person has checked the numbers.** Results are only compared with the printed range. When a line is unclear, the value or range is left empty and marked.
+- **Food ideas after a report are plain rules** in `backend/app/core/report_foods.py`. Only results outside the printed range count. With several such results, each food must fit all of them. No iron foods are shown when an iron result is high, and no foods at all when potassium or phosphorus is high. Tips never name a medicine or a dose.
 - PyMuPDF is pinned to 1.28.2. Version 2 adds about 160 MB of packages we do not need. It also covers what `pdfplumber` and a separate Tesseract would do. Its AGPL licence means a public site must offer its source code.
 - **The assistant answers with plain rules and our own food data.** Ollama is optional and only rewords an answer. A reworded answer that adds a number or a risky word is thrown away and the original is shown.
 - Questions about medicine, supplement doses, diagnosis or emergencies get fixed replies that are never sent to a model.
@@ -123,6 +124,7 @@ Last updated: 2026-12-28. **All seven phases are done and the app is online at h
 - Migration `0007`: gender, weight and height on the profile, all optional.
 - Daily guide on the profile, planner and tracking pages, and meal plans with portions sized to it.
 - `GET /reports/progress` and a progress chart on the reports page. It uses only checked results with a sample date, keeps units apart, spaces dates by real time, and never calls a change good or bad.
+- `GET /reports/{id}/foods` and a "What to eat after this report" section on checked reports. `POST /meals/items` adds a suggested food to a saved plan.
 
 ## Known limitations
 
@@ -138,7 +140,8 @@ Last updated: 2026-12-28. **All seven phases are done and the app is online at h
 - Chats are kept until the person deletes them.
 - Tracking only covers foods in our list and packaged foods found by barcode. Home recipes cannot be entered as one dish.
 - Water inside food and other drinks is not added to the water total.
-- There is no chart of lab results over time yet.
+- The meal planner does not read lab reports by itself. People add suggested foods to a plan one at a time, and portions of the other foods are not changed.
+- Food ideas after a report use the profile of the account owner, even when the report belongs to someone else.
 - Ragi, poha and soya chunks are missing because no reliable free data was found.
 - USDA values and recipes are American. Local varieties and home cooking differ.
 - Allergy checks use typical recipes. They cannot replace reading the label. Packaged products are never cleared for people with allergies.
